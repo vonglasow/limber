@@ -1,0 +1,132 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { EXERCISES as X, ITEMS, EQUIPMENT, WARM } from "../site/exercises.js";
+import { GOALS, TIMES, WEEKS, RULES, blank, plan, dose, done, week, nextDay, record, answer, again, clean, kept, usable } from "../site/model.js";
+
+const make = o => ({ ...blank(), ok: true, g: ["R"], l: 1, d: [0, 2, 4], t: 30, ...o });
+const log = (S, w, d) => record(S, { c: S.c, w, d, at: "2026-01-05", min: 30, r: [{ id: "squat", u: "r", reps: [10, 10], kg: null, ch: null }] });
+const subsets = GOALS.flatMap((g, i) => [[g], [g, GOALS[(i + 1) % 5]]]).concat([[...GOALS]]);
+const kits = [[], ["ch", "tb"], ["db", "bn", "pb"], ["bk"], ITEMS];
+
+test("same answers, same programme", () => {
+  const S = make({ g: ["F", "S"], q: ["db"] });
+  assert.deepEqual(plan(S, 3, X), plan(structuredClone(S), 3, X));
+});
+
+test("sessions fit the length asked, use only what is allowed, never repeat an exercise", () => {
+  for (const g of subsets) for (const l of [1, 2, 3]) for (const t of TIMES) for (const q of kits) {
+    const S = make({ g, l, t, q });
+    for (const w of [1, 4, 8]) for (const s of plan(S, w, X).days) {
+      const what = `${g} level ${l} ${t} min [${q.length}] week ${w}: ${s.min} min, ${s.list.length} exercises`;
+      assert.ok(s.list.length > 0, what);
+      assert.ok(s.min >= t * .6 && s.min <= t * 1.35 + 2, what);
+      assert.equal(new Set(s.list.map(o => o.id)).size, s.list.length, what);
+      for (const o of s.list) { assert.ok(usable(S, X.by[o.id]), o.id); assert.ok(X.by[o.id].level <= l, o.id); assert.ok(o.n >= 1 && o.r >= 1 && o.rest >= 0); }
+    }
+  }
+});
+
+test("the list of a session is the same all along the 8 weeks", () => {
+  const S = make({ g: ["M", "E"], l: 2, d: [1, 4], q: ["db"] }), ids = w => plan(S, w, X).days.map(s => s.list.map(o => o.id));
+  for (let w = 2; w <= WEEKS; w++) assert.deepEqual(ids(w), ids(1));
+  S.adj = Object.fromEntries(X.list.map(e => [e.id, 4]));
+  assert.deepEqual(ids(5), ids(1));
+});
+
+test("every goal chosen gets its share", () => {
+  for (const g of subsets.filter(x => x.length > 1)) {
+    const n = {}; plan(make({ g, l: 2, d: [0, 1, 3, 5], t: 45 }), 1, X).days.forEach(s => s.list.forEach(o => n[o.g] = (n[o.g] || 0) + 1));
+    assert.deepEqual(Object.keys(n).sort(), [...g].sort());
+    assert.ok(Math.max(...Object.values(n)) - Math.min(...Object.values(n)) <= 6, JSON.stringify(n));
+  }
+});
+
+test("an unchecked exercise never comes back", () => {
+  const S = make({ l: 3, q: ITEMS, g: ["M"] }), first = plan(S, 1, X).days[0].list[0].id;
+  S.off = [first]; assert.ok(plan(S, 1, X).days.every(s => s.list.every(o => o.id !== first)));
+});
+
+test("a movement with no exercise left is named, and replaced", () => {
+  const S = make(); S.off = X.list.filter(e => e.move === "pull").map(e => e.id);
+  const p = plan(S, 1, X); assert.deepEqual(p.missing, ["pull"]); assert.ok(p.days.every(s => s.list.length > 2));
+});
+
+test("one exercise kept is enough", () => {
+  const S = make({ t: 60 }); S.off = X.list.map(e => e.id).filter(x => x !== "squat");
+  assert.ok(plan(S, 1, X).days.every(s => s.list.length === 1));
+});
+
+test("change, remove and add touch one session only", () => {
+  const S = make({ d: [0, 3] }), before = plan(S, 1, X).days, [a, b] = before[0].list, other = kept(S, X).find(e => !before[0].list.some(o => o.id === e.id));
+  S.sw[a.key] = other.id; S.del[b.key] = 1; S.add[0] = ["cobra"];
+  const after = plan(S, 1, X).days, ids = after[0].list.map(o => o.id);
+  assert.ok(ids.includes(other.id) && !ids.includes(a.id) && ids.includes("cobra"));
+  assert.ok(!after[0].list.some(o => o.key === b.key));
+  assert.equal(after[1].list.length, before[1].list.length);
+});
+
+test("doses follow the rules, and rise with the weeks", () => {
+  const S = make({ l: 2 }), e = X.by.squat;
+  for (const g of "RFME") { const o = dose(S, e, g, 1); assert.equal(o.n, RULES[g].sets); assert.equal(o.r, RULES[g].reps[0]); assert.equal(o.rest, RULES[g].rest); }
+  assert.equal(dose(S, e, "M", 8).r, dose(S, e, "M", 1).r + 3);
+  assert.ok(dose(S, e, "M", 8).r <= RULES.M.reps[1]);
+  assert.equal(dose({ ...S, l: 1 }, e, "F", 1).n, 2); assert.equal(dose({ ...S, l: 3 }, e, "F", 1).n, 4);
+});
+
+test("easy adds, hard removes, right changes nothing", () => {
+  const S = make({ l: 2 }), e = X.by.squat, o = { g: "R" }, r = () => dose(S, e, "R", 3).r, start = r();
+  assert.equal(answer(S, e, o, 3, 0, X), null); assert.equal(r(), start);
+  assert.deepEqual(answer(S, e, o, 3, 1, X), { k: "reps", v: 1 }); assert.equal(r(), start + 1);
+  answer(S, e, o, 3, -1, X); answer(S, e, o, 3, -1, X); assert.equal(r(), start - 1);
+});
+
+test("at the top of the range the weight goes up, and the repetitions start again", () => {
+  const S = make({ l: 2, q: ["db"] }), e = X.by.goblet, o = { g: "M" }; let c;
+  for (let i = 0; i < 20 && c?.k !== "kg"; i++) c = answer(S, e, o, 5, 1, X);
+  assert.equal(c.k, "kg"); assert.ok(S.kg.goblet > e.kg && S.kg.goblet <= e.kg * 1.1);
+  assert.equal(dose(S, e, "M", 5).r, RULES.M.reps[0]);
+  for (let i = 0; i < 50; i++) answer(S, e, o, 5, -1, X);
+  assert.ok(S.kg.goblet >= 0 && dose(S, e, "M", 5).r >= 1);
+});
+
+test("without weight, easy at the top brings a harder version, and hard brings the first one back", () => {
+  const S = make(), d = plan(S, 1, X).days.find(s => s.list.some(o => X.by[o.id].harder && !X.by[o.id].kg && usable(S, X.by[X.by[o.id].harder]))), o = d.list.find(x => X.by[x.id].harder && !X.by[x.id].kg && usable(S, X.by[X.by[x.id].harder])), e = X.by[o.id];
+  let c; for (let i = 0; i < 30 && c?.k !== "up"; i++) c = answer(S, e, o, 1, 1, X);
+  assert.equal(c.v, e.harder);
+  assert.ok(plan(S, 1, X).days.some(s => s.list.some(x => x.id === e.harder)));
+  for (let i = 0; i < 30 && c?.k !== "down"; i++) c = answer(S, X.by[e.harder], o, 1, -1, X);
+  assert.deepEqual(c, { k: "down", v: e.id }); assert.deepEqual(S.up, {});
+});
+
+test("a week ends when all its sessions are done, in any order", () => {
+  const S = make(); assert.equal(week(S), 1);
+  log(S, 1, 4); assert.equal(nextDay(S, 1), 0); log(S, 1, 0); assert.equal(week(S), 1); log(S, 1, 2); assert.equal(week(S), 2);
+  assert.ok(done(S, 1, 4)); assert.ok(!done(S, 2, 4));
+});
+
+test("a new training day does not send anyone back to week 1", () => {
+  const S = make(); for (const w of [1, 2, 3]) S.d.forEach(d => log(S, w, d)); log(S, 4, 0);
+  S.d = [0, 2, 4, 5]; assert.equal(week(S), 4);
+  log(S, 4, 2); log(S, 4, 4); log(S, 4, 5); assert.equal(week(S), 5);
+  S.d = [0, 1, 2, 4, 5]; assert.equal(week(S), 5, "a finished week stays closed");
+});
+
+test("eight more weeks keep the progress and the log, and change exercises", () => {
+  const S = make({ l: 2, d: [0, 2, 4] }); for (let w = 1; w <= WEEKS; w++) S.d.forEach(d => log(S, w, d));
+  assert.equal(week(S), 9); const old = plan(S, 8, X).days, r = dose(S, X.by.squat, "R", 8).r, n = S.log.length;
+  again(S); assert.equal(week(S), 1); assert.equal(S.log.length, n); assert.equal(dose(S, X.by.squat, "R", 1).r, r);
+  assert.notDeepEqual(plan(S, 1, X).days.map(s => s.list.map(o => o.id)), old.map(s => s.list.map(o => o.id)));
+});
+
+test("a saved log comes back whole", () => {
+  const S = make({ q: ["db"], off: ["plank"], kg: { goblet: 9.5 }, adj: { squat: -2 }, theme: "night", lang: "en", seed: "abc" }); log(S, 1, 0);
+  const s = plan(S, 1, X).days[1]; S.cur = { w: 1, d: s.d, L: s.list.map(({ id, g, key, n, r, u, rest }) => ({ id, g, key, n, r, u, rest })), x: 1, s: 1, n: 9, p: "rest", ms: 1000, r: [] };
+  assert.deepEqual(clean(JSON.parse(JSON.stringify(S)), X, ITEMS), S);
+});
+
+test("a damaged or hostile file cannot get in", () => {
+  for (const bad of [null, 3, "x", [], {}, { v: 2 }]) assert.equal(clean(bad, X, ITEMS), null);
+  const S = clean({ v: 1, ok: true, g: ["R", "<b>"], l: 99, d: [0, 9, "1"], t: 7, q: ["db", "<img>"], off: ["__proto__", "squat"], sw: { "0-1": "<script>", x: "squat" }, add: { 0: ["nope", "squat"], 8: ["squat"] }, adj: { squat: 1e9, constructor: 1 }, kg: { goblet: "9" }, log: [{ c: 1, w: 1, d: 0, at: "<img src=x>", r: [] }, { c: 1, w: 1, d: 0, at: "2026-01-01", min: -4, r: [{ id: "squat", reps: ["<b>", 5], ch: { k: "up", v: "<b>" } }, null] }, null], cur: { d: 0, L: [{}], p: "set" }, theme: "<b>", lang: "xx" }, X, ITEMS);
+  assert.ok(!JSON.stringify(S).includes("<")); assert.deepEqual([S.g, S.l, S.d, S.t, S.q, S.off, S.cur, S.log.length], [["R"], 3, [0], 30, ["db"], ["squat"], null, 1]);
+  plan(S, 1, X);
+});

@@ -1,0 +1,40 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync, readdirSync } from "node:fs";
+import { EXERCISES as X, ITEMS, WARM } from "../site/exercises.js";
+import { POSES } from "../site/poses.js";
+import { draw, PALETTES } from "../site/figure.js";
+import { TEXT } from "../site/text.js";
+import { GOALS } from "../site/model.js";
+
+test("each exercise is complete in both languages", () => {
+  assert.ok(X.list.length >= 250); assert.equal(new Set(X.list.map(e => e.id)).size, X.list.length);
+  for (const e of X.list) {
+    assert.ok([1, 2, 3].includes(e.level) && e.goals && [...e.goals].every(g => GOALS.includes(g)), e.id);
+    assert.ok(e.muscles && [...e.muscles].every(m => TEXT.fr.muscles[m] && TEXT.en.muscles[m]), e.id);
+    assert.ok(e.need.flat().every(x => ITEMS.includes(x)) && POSES[e.pose], e.id);
+    assert.ok(!e.harder || X.by[e.harder] && e.harder !== e.id, e.id);
+    for (const l of ["fr", "en"]) { assert.ok(e[l].name, e.id); assert.equal(e[l].cues.length, 3, e.id); assert.ok(e[l].cues.every(c => c.length > 5 && c.length < 100), e.id); }
+  }
+  for (const l of ["fr", "en"]) assert.equal(new Set(X.list.map(e => e[l].name)).size, X.list.length);
+});
+
+test("each piece of equipment is used, and body weight alone covers every movement", () => {
+  for (const x of ITEMS) { assert.ok(X.list.some(e => e.need.flat().includes(x)), x); assert.ok(TEXT.fr.items[x] && TEXT.en.items[x], x); }
+  for (const m of ["legs", "push", "pull", "core", "cardio", "mobility"]) assert.ok(X.list.filter(e => e.move === m && !e.need.length && e.level === 1).length >= 4, m);
+});
+
+test("each exercise can be drawn, at any moment and with any equipment", () => {
+  for (const e of X.list) for (const k of [0, .3, .5, .8, 1]) for (const own of [[], e.need.flat()]) { const s = draw(e, k, PALETTES.night, own); assert.ok(s.length > 500 && !/NaN|undefined/.test(s), `${e.id} ${k}`); }
+  assert.ok(WARM.every(x => X.by[x] && !X.by[x].need.length));
+});
+
+test("both languages have the same words", () => {
+  const shape = o => typeof o !== "object" ? typeof o : Array.isArray(o) ? o.map(shape) : Object.fromEntries(Object.keys(o).sort().map(k => [k, shape(o[k])]));
+  assert.deepEqual(shape(TEXT.fr), shape(TEXT.en));
+});
+
+test("the offline copy holds every file of the site", () => {
+  const site = new URL("../site/", import.meta.url), sw = readFileSync(new URL("sw.js", site), "utf8");
+  for (const f of [...readdirSync(site), ...readdirSync(new URL("icons/", site)).map(x => "icons/" + x)]) if (!["sw.js", "index.html", "icons", ".DS_Store"].includes(f)) assert.ok(sw.includes(`"${f}"`), f);
+});

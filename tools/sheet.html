@@ -1,0 +1,9 @@
+<!DOCTYPE html><html lang="en"><meta charset="utf-8"><title>Pose sheet</title>
+<!-- Every exercise in its first and last pose. Serve the repository root and open /tools/sheet.html?move=legs -->
+<style>body{margin:8px;font:10px/1.2 system-ui;display:grid;grid-template-columns:repeat(9,1fr);gap:6px;background:#fff}div{background:#e2ebfc;overflow:hidden}p{display:flex;margin:0}svg{width:50%;overflow:hidden}</style>
+<body><script type="module">
+import { EXERCISES } from "../site/exercises.js"; import { draw, PALETTES } from "../site/figure.js";
+const q = new URLSearchParams(location.search), ids = q.get("ids")?.split(","), l = ids ? ids.map(i => EXERCISES.by[i]) : EXERCISES.list.filter(e => e.move === (q.get("move") || "legs")).slice(+q.get("from") || 0, (+q.get("from") || 0) + 54);
+if (ids) document.body.style.gridTemplateColumns = "1fr 1fr";
+document.body.innerHTML = l.map(e => `<div><p>${(ids ? [0, .25, .5, .75, 1] : [0, 1]).map(k => `<svg viewBox="0 -14 120 112">${draw(e, k, PALETTES.light)}</svg>`).join("")}</p>${e.id}</div>`).join("");
+</script></body></html>
