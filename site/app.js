@@ -11,7 +11,7 @@ const read = () => { try { return localStorage[KEY]; } catch { return ""; } };
 
 let S = load(read()) || blank();
 // What is on screen. None of it is stored.
-let view = "", step = 0, editing = "", day = null, shown = null, open = null, family = null, filter = "all", find = "";
+let view = "", step = 0, editing = "", fresh = false, day = null, shown = null, open = null, family = null, filter = "all", find = "";
 let chart = null, sure = false, example = null, picking = null, pending = null, installer = null, warm = 0, last = null;
 let T, L;
 const setLanguage = () => {
@@ -92,13 +92,13 @@ const VIEWS = {
 
   quiz: () => {
     const q = T.q[step];
-    return `<div class="q card col">${editing ? "" : `<div class="bar"><i style="width:${(step + 1) * 20}%"></i></div>`}<div><p class="mut">${editing ? T.editing : T.step(step + 1)}</p><h2 tabindex="-1">${q[0]}</h2><p class="mut" style="margin-top:6px">${q[1]}</p></div>${QUIZ[step].body()}
-    <div class="foot">${btn("back", editing ? T.cancel : T.back, "lk")}${btn("next", editing ? T.save : step === 4 ? T.create : T.next, "go")}</div></div>`;
+    return `<div class="q card col">${editing && !fresh ? "" : `<div class="bar"><i style="width:${(step + 1) * 20}%"></i></div>`}<div><p class="mut">${editing && !fresh ? T.editing : T.step(step + 1)}</p><h2 tabindex="-1">${q[0]}</h2><p class="mut" style="margin-top:6px">${q[1]}</p></div>${QUIZ[step].body()}
+    <div class="foot">${btn("back", editing && (!fresh || !step) ? T.cancel : T.back, "lk")}${btn("next", editing && !fresh ? T.save : step === 4 ? T.create : T.next, "go")}</div></div>`;
   },
 
   ready: () => {
     const p = plan(S, 1, X);
-    return `<div class="col"><div><h1 tabindex="-1">${T.ready}</h1><p style="margin-top:8px">${T.readyText(S.d.length)}</p></div>${missing(p)}<div class="week">${p.days.map(s => `<div class="card"><h3>${T.days[s.d]}</h3><small>${T.about(s.list.length, s.min)}</small><div style="margin-top:8px">${s.list.map(o => row(o, s.d)).join("")}</div>${tools(s.d)}</div>`).join("")}</div>
+    return `<div class="col"><div><h1 tabindex="-1">${T.ready}</h1><p style="margin-top:8px">${T.readyText(S.d.length)}</p>${fresh ? `<p class="mut" style="margin-top:8px">${T.freshText}</p>` : ""}</div>${missing(p)}<div class="week">${p.days.map(s => `<div class="card"><h3>${T.days[s.d]}</h3><small>${T.about(s.list.length, s.min)}</small><div style="margin-top:8px">${s.list.map(o => row(o, s.d)).join("")}</div>${tools(s.d)}</div>`).join("")}</div>
     <div class="ch">${btn("keep", T.keep, "go")}${btn("redo", T.redo, "lk")}</div></div>`;
   },
 
@@ -124,11 +124,13 @@ const VIEWS = {
     return `<div class="col"><div class="ln" style="padding:0"><div><h2 tabindex="-1">${T.prog}</h2><p class="mut">${T.progText}</p></div>${btn("print", T.print, "sec")}</div>
     <div class="wk">${Array.from({ length: WEEKS }, (_, i) => i + 1).map(x => btn("wk:" + x, `<span>${T.weekShort(x)}</span><small>${x < now ? "✓" : `${S.d.filter(d => done(S, x, d)).length}/${S.d.length}`}</small>`, "", `${pressed(w === x)} aria-label="${T.weekWord} ${x}"`)).join("")}</div>
     <div class="two"><div class="col">${cards.map(s => `<div class="card"><h3>${T.days[s.d]}${s.log ? T.isDone : ""}</h3><small>${s.log ? `${s.log.min} ${T.min}` : `${T.about(s.list.length, s.min)}.${setupText(s)}`}</small>${s.log ? s.log.r.map(r => line(name(r.id), logText(r), 1)).join("") : s.list.map(o => line(name(o.id) + (X.by[o.id].kg ? `<br>${loadPill(o)}` : ""), doseText(o), 1)).join("")}</div>`).join("") || `<div class="card">${T.noLog}</div>`}</div>
-    <div class="card"><h3>${T.answers}</h3><p class="mut">${T.answersText}</p>${QUIZ.map((q, i) => btn("edit:" + i, `<span><b>${T.q[i][3]}</b><small>${q.sum()}</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`, "nx", `aria-label="${T.change}${T.colon} ${T.q[i][3]}, ${q.sum()}"`)).join("")}</div></div></div>`;
+    <div class="card"><h3>${T.answers}</h3><p class="mut">${T.answersText}</p>${QUIZ.map((q, i) => btn("edit:" + i, `<span><b>${T.q[i][3]}</b><small>${q.sum()}</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`, "nx", `aria-label="${T.change}${T.colon} ${T.q[i][3]}, ${q.sum()}"`)).join("")}<div class="again"><p class="mut">${T.freshWhy}</p>${btn("fresh", T.fresh, "sec")}</div></div></div></div>`;
   },
 
   stats: () => {
-    const log = example || S.log, at = x => (x.c - 1) * WEEKS + x.w;
+    const log = example || S.log, key = x => (x.c - 1) * WEEKS + x.w;
+    // Weeks are counted as they were lived: a programme left at week 3 leaves no gap.
+    const lived = [...new Set(log.map(key))].sort((a, b) => a - b), at = x => lived.indexOf(key(x)) + 1;
     if (!log.length) return `<div class="q card col"><h2 tabindex="-1">${T.empty}</h2><p>${T.emptyText}</p>${btn("today", T.seeSession, "go")}${btn("example", T.demo, "lk")}</div>`;
     const weeks = {}; log.forEach(x => weeks[at(x)] = (weeks[at(x)] || 0) + x.min);
     const ids = [...new Set(log.flatMap(x => x.r.map(r => r.id)))].sort((a, b) => name(a).localeCompare(name(b), L));
@@ -146,7 +148,7 @@ const VIEWS = {
     <div class="card col"><h3>${T.colours}</h3><div class="ops">${Object.entries(T.themes).map(([k, x]) => option("theme:" + k, ...x, S.theme === k, 1)).join("")}</div></div>
     <div class="card col"><h3>${T.language}</h3><div class="ch">${btn("speak:fr", "Français", "", pressed(L === "fr"))}${btn("speak:en", "English", "", pressed(L === "en"))}</div></div>
     <div class="card">${option("sound", T.sound, T.soundText, S.sound)}</div>
-    <div class="card col"><h3>${T.data}</h3><p class="mut">${T.dataText}</p><div class="ch">${btn("export", T.export, "sec")}${btn("import", T.import, "sec")}</div><div>${btn("wipe", sure ? T.wipeSure : T.wipe, "lk")}</div></div>
+    <div class="card col"><h3>${T.data}</h3><p class="mut">${T.dataText}</p><div class="ch">${btn("export", T.export, "sec")}${btn("import", T.import, "sec")}</div><div class="again"><p class="mut">${T.freshWhy}</p>${btn("fresh", T.fresh, "sec")}</div><div class="again"><p class="mut">${T.wipeWhy}</p>${btn("wipe", sure ? T.wipeSure : T.wipe, "lk")}</div></div>
     <div class="card col"><h3>${T.install}</h3><p class="mut">${T.installText}</p>${installer ? `<div>${btn("install", T.installGo, "sec")}</div>` : ""}</div>
     <div class="card">${btn("rules", `<span><b>${T.howLink}</b></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`, "nx")}</div>
     <p class="mut">${T.pain}</p></div>`,
@@ -255,7 +257,7 @@ const options = () => {
 const pick = () => dialog(`<div class="dl-top"><div><h3 id="dialog-title">${picking.id ? T.pickSwap(name(picking.id)) : T.pick}</h3>${btn("close", T.close, "sec")}</div>${chips("pickfilter")}<input type="search" id="pickfind" placeholder="${T.search}" aria-label="${T.search}"></div><div class="dl-list" id="picks">${options()}</div>`);
 const toggle = (list, v) => list.includes(v) ? list.filter(x => x !== v) : [...list, v];
 const snapshot = () => JSON.stringify(S);
-const stopEditing = () => { if (editing) { S = JSON.parse(editing); editing = ""; } };
+const stopEditing = () => { if (editing) { S = JSON.parse(editing); editing = ""; fresh = false; } };
 
 /* a session, step by step */
 // The weight really used counts, not the one planned for next time.
@@ -296,7 +298,7 @@ const ACTIONS = {
   tick(v) { const ids = choices().filter(matches).map(e => e.id); S.off = v === "1" ? S.off.filter(x => !ids.includes(x)) : [...new Set([...S.off, ...ids])]; show(); },
   next() {
     if (!QUIZ[step].ok()) return toast(T.q[step][2]);
-    if (!editing) { filter = "all"; find = ""; if (step < 4) { step++; return show("quiz", true); } return show("ready"); }
+    if (!editing || fresh) { filter = "all"; find = ""; if (step < 4) { step++; return show("quiz", true); } return show("ready"); }
     if (!kept(S, X).length) return toast(T.lastOne);
     const old = JSON.parse(editing), same = k => JSON.stringify(old[k]) === JSON.stringify(S[k]);
     // The changes made by hand belong to the old sessions.
@@ -304,9 +306,11 @@ const ACTIONS = {
     if (S.cur && !S.d.includes(S.cur.d)) S.cur = null;
     editing = ""; show("prog"); toast(T.updated);
   },
-  back() { filter = "all"; find = ""; if (editing) { stopEditing(); return show("prog"); } if (!step) return show("hello"); step--; show("quiz", true); },
+  back() { filter = "all"; find = ""; if (editing && (!fresh || !step)) { stopEditing(); return show("prog"); } if (!step) return show("hello"); step--; show("quiz", true); },
   edit(i) { editing = snapshot(); step = +i; family = null; filter = "all"; find = ""; show("quiz"); },
-  keep() { S.ok = true; day = null; navigator.storage?.persist?.(); show("today"); }, redo() { step = 0; show("quiz"); },
+  // Nothing is saved before « keep »: leaving earlier brings the old programme back.
+  fresh() { editing = snapshot(); fresh = true; again(S); step = 0; family = null; filter = "all"; find = ""; show("quiz"); },
+  keep() { editing = ""; fresh = false; S.ok = true; day = null; navigator.storage?.persist?.(); show("today"); }, redo() { step = 0; show("quiz"); },
   menu(k) { open = open === k ? null : k; show(); },
   see(a) { const [id, g = S.g[0] || "R"] = a.split(":"), e = X.by[id]; dialog(`<div class="dl"><div class="stage">${big(id)}</div><h2 id="dialog-title">${name(id)}</h2>${e.kg ? `<div>${loadRow(id, `:${id}:${g}`)}<p class="mut" id="climb">${climb(id, g)}</p></div>` : ""}<p class="mut">${T.moves[e.move]}${T.colon} ${[...e.muscles].map(m => T.muscles[m]).join(", ")}</p><ol class="cues">${e[L].cues.map(t => `<li>${t}</li>`).join("")}</ol><div>${btn("close", T.close, "go")}</div></div>`); },
   close() { shut(); },

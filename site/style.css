@@ -141,6 +141,7 @@ th,td{text-align:left;padding:8px 8px 8px 0;border-bottom:1px solid var(--line);
 .src{padding-left:26px;display:grid;gap:8px;overflow-wrap:anywhere}
 .tag{white-space:nowrap;flex:none}
 .ln .rd{width:44px;min-height:44px}
+.again{border-top:1px solid var(--line);margin-top:12px;padding-top:16px;display:grid;gap:10px;justify-items:start}
 .pill{min-height:44px;padding:6px 14px;margin-top:6px;font-weight:500;white-space:nowrap}
 .ex .pill{grid-column:2/-1;justify-self:start;margin:-6px 0 4px}
 .ln>button{flex:none}

@@ -180,10 +180,12 @@ export function answer(S, e, o, w, v, X) {
   return null;
 }
 
-// Eight more weeks: the level reached becomes the starting point.
+// Back to week 1, after eight weeks or before: the level reached becomes the starting
+// point, and the log stays.
 export function again(S) {
-  for (const id of new Set(S.log.filter(x => x.c === S.c).flatMap(x => x.r.map(r => r.id)))) S.adj[id] = (S.adj[id] || 0) + weekly(WEEKS);
-  S.c++; S.sw = {}; S.del = {};
+  const reached = weekly(Math.min(week(S), WEEKS));
+  for (const id of new Set(S.log.filter(x => x.c === S.c).flatMap(x => x.r.map(r => r.id)))) S.adj[id] = (S.adj[id] || 0) + reached;
+  S.c++; S.sw = {}; S.del = {}; S.add = {}; S.cur = null;
 }
 
 // Anything read from storage or from a file goes through here first.

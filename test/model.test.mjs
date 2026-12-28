@@ -151,3 +151,10 @@ test("changing the weight takes time, and only when it changes", () => {
   assert.ok(a.some(s => s.setup > 0), all.join());
   S.kg.vestsquat = 15; assert.deepEqual(plan(S, 1, X).days.flatMap(s => s.list.map(o => o.id)), all, "the weight does not change the list");
 });
+
+test("a new programme can start before the eight weeks end, and keeps the log and the level", () => {
+  const S = make({ l: 2 }); for (const w of [1, 2]) S.d.forEach(d => log(S, w, d)); log(S, 3, 0);
+  S.kg.goblet = 12; S.add[0] = ["cobra"]; const r = dose(S, X.by.squat, "R", 3).r, n = S.log.length;
+  again(S); assert.equal(week(S), 1); assert.equal(S.log.length, n); assert.equal(S.kg.goblet, 12); assert.deepEqual(S.add, {});
+  assert.equal(dose(S, X.by.squat, "R", 1).r, r);
+});
