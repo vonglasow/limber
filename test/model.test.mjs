@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { EXERCISES as X, ITEMS, EQUIPMENT, WARM } from "../site/exercises.js";
-import { GOALS, TIMES, WEEKS, RULES, blank, plan, dose, done, week, nextDay, record, answer, again, clean, kept, usable } from "../site/model.js";
+import { GOALS, TIMES, WEEKS, RULES, blank, plan, dose, done, week, nextDay, record, answer, change, CHANGE, again, clean, kept, usable } from "../site/model.js";
 
 const make = o => ({ ...blank(), ok: true, g: ["R"], l: 1, d: [0, 2, 4], t: 30, ...o });
 const log = (S, w, d) => record(S, { c: S.c, w, d, at: "2026-01-05", min: 30, r: [{ id: "squat", u: "r", reps: [10, 10], kg: null, ch: null }] });
@@ -129,4 +129,25 @@ test("a damaged or hostile file cannot get in", () => {
   const S = clean({ v: 1, ok: true, g: ["R", "<b>"], l: 99, d: [0, 9, "1"], t: 7, q: ["db", "<img>"], off: ["__proto__", "squat"], sw: { "0-1": "<script>", x: "squat" }, add: { 0: ["nope", "squat"], 8: ["squat"] }, adj: { squat: 1e9, constructor: 1 }, kg: { goblet: "9" }, log: [{ c: 1, w: 1, d: 0, at: "<img src=x>", r: [] }, { c: 1, w: 1, d: 0, at: "2026-01-01", min: -4, r: [{ id: "squat", reps: ["<b>", 5], ch: { k: "up", v: "<b>" } }, null] }, null], cur: { d: 0, L: [{}], p: "set" }, theme: "<b>", lang: "xx" }, X, ITEMS);
   assert.ok(!JSON.stringify(S).includes("<")); assert.deepEqual([S.g, S.l, S.d, S.t, S.q, S.off, S.cur, S.log.length], [["R"], 3, [0], 30, ["db"], ["squat"], null, 1]);
   plan(S, 1, X);
+});
+
+test("the weighted vest goes from 1 to 20 kg, by whole kilos", () => {
+  const S = make({ l: 3, q: ["vs", "pb"] }), o = { g: "F" };
+  for (const e of X.list.filter(x => x.need.flat().includes("vs"))) {
+    assert.ok(e.vest && e.kg >= 1, e.id);
+    let c; for (let i = 0; i < 20 && c?.k !== "kg"; i++) c = answer(S, e, o, 1, 1, X);
+    assert.deepEqual(c, { k: "kg", v: 1 }, e.id);
+    for (let i = 0; i < 400; i++) answer(S, e, o, 1, 1, X); assert.equal(S.kg[e.id], 20);
+    for (let i = 0; i < 400; i++) answer(S, e, o, 1, -1, X); assert.equal(S.kg[e.id], 1);
+  }
+  assert.equal(clean({ v: 1, kg: { vestsquat: 80 } }, X, ITEMS).kg.vestsquat, 20);
+});
+
+test("changing the weight takes time, and only when it changes", () => {
+  const S = make({ l: 3, q: ["vs", "db"] }), L = ["vestsquat", "plank", "vestlunge", "vestpush", "goblet"].map(id => ({ id, g: "F" })), kg = j => X.by[L[j].id].kg;
+  assert.deepEqual(L.map((_, i) => change(S, L, i, X, kg)), [CHANGE, 0, 0, CHANGE, 0]);
+  assert.equal(change(S, L, 2, X, j => j === 0 ? null : kg(j)), CHANGE, "the first one was skipped: the vest is not on");
+  S.kg.vestlunge = 9; const a = plan(S, 1, X).days, all = a.flatMap(s => s.list.map(o => o.id));
+  assert.ok(a.some(s => s.setup > 0), all.join());
+  S.kg.vestsquat = 15; assert.deepEqual(plan(S, 1, X).days.flatMap(s => s.list.map(o => o.id)), all, "the weight does not change the list");
 });

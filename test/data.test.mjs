@@ -38,3 +38,8 @@ test("the offline copy holds every file of the site", () => {
   const site = new URL("../site/", import.meta.url), sw = readFileSync(new URL("sw.js", site), "utf8");
   for (const f of [...readdirSync(site), ...readdirSync(new URL("icons/", site)).map(x => "icons/" + x)]) if (!["sw.js", "index.html", "icons", ".DS_Store"].includes(f)) assert.ok(sw.includes(`"${f}"`), f);
 });
+
+test("every script of the page is a valid module", async () => {
+  const { execFileSync } = await import("node:child_process"), site = new URL("../site/", import.meta.url);
+  for (const f of ["app.js", "model.js", "exercises.js", "poses.js", "figure.js", "text.js"]) execFileSync(process.execPath, ["--input-type=module", "--check"], { input: readFileSync(new URL(f, site)) });
+});

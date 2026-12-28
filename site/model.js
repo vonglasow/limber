@@ -42,6 +42,27 @@ const bounds = R => [R.u === "r" ? -Math.min(3, R.lo - 3) : -Math.floor((R.lo - 
 const weekly = w => Math.floor((w - 1) / 2);
 const rank = (S, e, g, w) => { const [a, b] = bounds(range(e, g)); return clamp(weekly(w) + (S.adj[e.id] || 0), a, b); };
 
+// What carries the weight of an exercise: the vest, or the first item the person owns.
+const LOADS = ["db", "kb", "bb", "ez", "wb", "pk"];
+export const gear = (e, owned) => {
+  if (e.vest) return "vs";
+  const kinds = (e.need.find(q => q.some(x => LOADS.includes(x))) || []).filter(x => LOADS.includes(x));
+  return kinds.find(x => owned.includes(x)) || kinds[0];
+};
+export const CHANGE = 60;
+// Seconds to prepare the weight of exercise i: the same item was loaded differently
+// earlier in the session, or the vest has to be put on.
+export function change(S, list, i, X, kgAt) {
+  const e = X.by[list[i].id];
+  if (!e.kg) return 0;
+  const item = gear(e, S.q);
+  for (let j = i - 1; j >= 0; j--) {
+    const p = X.by[list[j].id], kg = kgAt(j);
+    if (p.kg && kg != null && gear(p, S.q) === item) return kg === kgAt(i) ? 0 : CHANGE;
+  }
+  return e.vest ? CHANGE : 0;
+}
+
 // Sets, repetitions or seconds, and rest, for one exercise in one week.
 export function dose(S, e, g, w) {
   const R = range(e, g), rule = RULES[e.move === "mobility" ? "S" : g];
@@ -58,7 +79,8 @@ export function session(S, w, L, X) {
     const o = { ...x, ...dose(S, X.by[x.id], x.g, w) };
     return { ...o, n: Math.min(o.n, x.max || o.n) };
   });
-  return { list, min: Math.round((WARMUP + list.reduce((a, o) => a + seconds(X.by[o.id], o), 0)) / 60) };
+  const setup = list.reduce((a, _, i) => a + change(S, list, i, X, j => S.kg[list[j].id] ?? X.by[list[j].id].kg), 0);
+  return { list, setup, min: Math.round((WARMUP + setup + list.reduce((a, o) => a + seconds(X.by[o.id], o), 0)) / 60) };
 }
 
 // Every session of one week. Same answers, same result.
@@ -76,17 +98,19 @@ export function plan(S, w, X) {
       let c = pool.filter(e => e.move === move && !used.has(e.id));
       if (!c.length) c = pool.filter(e => !used.has(e.id));
       const score = e => (seen[e.id] || 0) * 100 - (e.goals.includes(g) ? 30 : 0) - (e.main ? 14 : 0)
-        - ("FM".includes(g) && e.kg ? 12 : 0) - e.level * 5 + (worked.has(e.move + e.muscles[0]) ? 16 : 0) + hash(S.seed + S.c + e.id) * 12;
+        - ("FM".includes(g) && e.kg && !e.vest ? 12 : 0) - e.level * 5 + (worked.has(e.move + e.muscles[0]) ? 16 : 0) + hash(S.seed + S.c + e.id) * 12;
       const scored = c.map(e => [score(e), e]).sort((a, b) => a[0] - b[0]);
       const key = `${d}-${j}`;
       let e = scored[0][1];
       const o = base(S, e, g);
-      let time = seconds(e, o), max;
+      // Counted from the starting weights, for the same reason.
+      const trail = [...picks, { id: e.id }], swap = change(S, trail, trail.length - 1, X, i => X.by[trail[i].id].kg);
+      let time = seconds(e, o) + swap, max;
       if (time > left + 45 && filled) {
         if (e.block) { used.add(e.id); continue; }
-        max = Math.floor((left + 45) / (time / o.n));
+        max = Math.floor((left + 45 - swap) / ((time - swap) / o.n));
         if (max < 2) { if (++failed > 3) break; used.add(e.id); continue; }
-        time = time / o.n * max;
+        time = swap + (time - swap) / o.n * max;
       }
       filled++;
       // A harder version replaces the exercise once it has become easy.
@@ -125,14 +149,25 @@ export function record(S, x) {
 }
 export const nextDay = (S, w) => S.d.find(d => !done(S, w, d));
 
+// The weight one notch up or down. A weighted vest goes from 1 to 20 kg, by whole kilos.
+export const VEST = [1, 20];
+export const notch = (e, kg, v, step) => e.vest ? clamp(Math.round(kg) + v, ...VEST) : clamp(kg + v * step, 0, 999);
+
+// What the next step up or down would weigh: about 5 %, or 1 kg for the vest.
+export function nextKg(S, e, v) {
+  const kg = S.kg[e.id] ?? e.kg;
+  return notch(e, kg, v, Math.max(.5, Math.round(kg * .05 * 2) / 2));
+}
+// The top of the range, where "easy" raises the weight.
+export const top = (e, g) => { const { hi, u } = range(e, g); return { r: hi, u }; };
+
 // The answer after an exercise: 1 easy, 0 fine, -1 hard. Returns what changes.
 export function answer(S, e, o, w, v, X) {
   if (!v) return null;
   const R = range(e, o.g), [a, b] = bounds(R), now = rank(S, e, o.g, w), to = clamp(now + v, a, b);
   if (to !== now) { S.adj[e.id] = to - weekly(w); return { k: R.u === "s" ? "time" : "reps", v: v * R.step }; }
   if (e.kg) {
-    const kg = S.kg[e.id] ?? e.kg, step = Math.max(.5, Math.round(kg * .05 * 2) / 2);
-    const n = Math.max(0, kg + v * step);
+    const kg = S.kg[e.id] ?? e.kg, n = nextKg(S, e, v);
     if (n === kg) return null;
     S.kg[e.id] = n;
     if (v > 0) S.adj[e.id] = -weekly(w);
@@ -168,7 +203,9 @@ export function clean(raw, X, equipment) {
   S.t = TIMES.includes(raw.t) ? raw.t : 30; S.q = list(raw.q, x => equipment.includes(x)); S.off = list(raw.off, known);
   S.sw = map(raw.sw, slot, x => known(x) ? x : undefined); S.del = map(raw.del, slot, x => x ? 1 : undefined);
   S.add = map(raw.add, k => /^[0-6]$/.test(k), x => list(x, known));
-  S.adj = map(raw.adj, known, x => int(x, -30, 30, 0)); S.kg = map(raw.kg, known, x => num(x, 0, 999, 0)); S.up = map(raw.up, known, x => known(x) ? x : undefined);
+  S.adj = map(raw.adj, known, x => int(x, -30, 30, 0)); S.kg = map(raw.kg, known, x => num(x, 0, 999, 0));
+  for (const id of Object.keys(S.kg)) if (X.by[id].vest) S.kg[id] = clamp(Math.round(S.kg[id]), ...VEST);
+  S.up = map(raw.up, known, x => known(x) ? x : undefined);
   S.c = int(raw.c, 1, 999, 1); S.seed = /^[a-z0-9]{1,12}$/.test(raw.seed) ? raw.seed : "a";
   S.theme = ["auto", "light", "night"].includes(raw.theme) ? raw.theme : "auto";
   S.lang = ["fr", "en"].includes(raw.lang) ? raw.lang : ""; S.sound = raw.sound !== false;

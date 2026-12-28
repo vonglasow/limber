@@ -43,7 +43,7 @@ fr: {
   beforeStart: "Avant de commencer", warmup: "Échauffement", then: "Ensuite", ready2: "Passer l'échauffement", nextMove: "Suivant",
   breathe: "Respire", skip: "Passer", plus: "+ 15 s", setOf: (a, b) => `Série ${a} sur ${b}`, exOf: (a, b) => `Exercice ${a} sur ${b}`,
   finishedEx: n => `${n}, terminé`, feel: "C'était comment ?", feels: { "1": ["Facile", "La prochaine fois, un peu plus"], "0": ["Bien", "On suit le programme"], "-1": ["Dur", "La prochaine fois, un peu moins"] },
-  repsWord: "répétitions", secWord: "secondes", minWord: "minutes", eachWord: "de chaque côté", load: "Charge", loadText: "Dans une main, ou en tout s'il n'y a qu'une charge", less: "Moins", more: "Plus", lessLoad: "Moins de charge", moreLoad: "Plus de charge",
+  repsWord: "répétitions", secWord: "secondes", minWord: "minutes", eachWord: "de chaque côté", load: "Charge", loadText: "Dans une main, ou en tout s'il n'y a qu'une charge", vestText: "De 1 à 20 kg", setLoad: "Régler le poids", soLoad: "soit", setup: m => `Dont ${m} min pour changer de poids.`, prepare: item => `${item}\u00a0: règle le poids`, setupIn: "Ce temps comprend 1 minute pour changer de poids.", climb: (r, kg) => `Quand tu réussis ${r} et que tu réponds « Facile », tu passes à ${kg}.`, climbed: "Tu es au poids maximum.", less: "Moins", more: "Plus", lessLoad: "Moins de charge", moreLoad: "Plus de charge",
   go: t => `Lancer ${t}`, getReady: "Prépare-toi", switch: "Change de côté", stop: "Terminer maintenant", didSet: "Série terminée", skipEx: "Passer cet exercice", quit: "Quitter, je reprendrai plus tard", paused: "Séance en pause. Touche « Reprendre » quand tu veux.", restart: "Recommencer cette séance", skipped: "Aucun exercice fait : la séance n'est pas notée.",
   end: "Séance terminée", changes: "Ce qui change la prochaine fois", noChange: "Rien : le programme suit son cours.", goOn: "Continuer", seeStats: "Voir mes progrès",
   change1: (c, name) => c.k === "up" ? `Variante plus dure : ${name}` : c.k === "down" ? `Variante plus facile : ${name}` : `${c.v > 0 ? "+" : "−"} ${String(Math.abs(c.v)).replace(".", ",")} ${c.k === "kg" ? "kg" : c.k === "time" ? "secondes" : "répétition" + s(Math.abs(c.v))}`,
@@ -55,7 +55,8 @@ fr: {
 <p>Pour le muscle, un repos de plus d'une minute aide un peu, et rien ne montre un gain au-delà de 90 secondes [4]. Des charges légères marchent aussi, si l'effort est assez grand [5]. S'entraîner sans matériel ou avec un élastique donne de vrais résultats [2].</p>
 <p>Pour la mobilité, vise 60 secondes en tout par étirement, au moins deux jours par semaine [3] [6].</p>
 <h3>La progression</h3><p>Le programme ajoute une répétition, ou 5 secondes, toutes les deux semaines. Ta réponse compte plus : « Facile » en ajoute une, « Dur » en retire une. Au maximum de la fourchette, « Facile » augmente la charge d'environ 5 %, ou propose une variante plus dure. La littérature conseille 2 à 10 % [1].</p>
-<p>Les pas de 5 secondes, les 3 minutes d'échauffement et les charges de départ sont nos choix. Aucune étude ne les fixe.</p>
+<p>Le site compte 1 minute pour enfiler le gilet lesté ou pour changer de poids entre deux exercices.</p>
+<p>Cette minute, les pas de 5 secondes, les 3 minutes d'échauffement et les charges de départ sont nos choix. Aucune étude ne les fixe.</p>
 <h3>Combien bouger ?</h3><p>L'OMS conseille aux adultes 150 à 300 minutes d'activité modérée par semaine, et du renforcement au moins deux jours par semaine [7]. La marche et le vélo de tous les jours comptent.</p>`,
   sources: "Sources", sourceNote: "Les muscles et les niveaux ont été comparés avec free-exercise-db, une base publique. Nous avons écrit les consignes et dessiné les personnages. Aucun professionnel de santé n'a relu ce site.",
 },
@@ -101,7 +102,7 @@ en: {
   beforeStart: "Before you start", warmup: "Warm-up", then: "Next", ready2: "Skip the warm-up", nextMove: "Next",
   breathe: "Breathe", skip: "Skip", plus: "+ 15 s", setOf: (a, b) => `Set ${a} of ${b}`, exOf: (a, b) => `Exercise ${a} of ${b}`,
   finishedEx: n => `${n}, done`, feel: "How was it?", feels: { "1": ["Easy", "A little more next time"], "0": ["Right", "Follow the programme"], "-1": ["Hard", "A little less next time"] },
-  repsWord: "repetitions", secWord: "seconds", minWord: "minutes", eachWord: "each side", load: "Weight", loadText: "In one hand, or in all if there is a single weight", less: "Less", more: "More", lessLoad: "Less weight", moreLoad: "More weight",
+  repsWord: "repetitions", secWord: "seconds", minWord: "minutes", eachWord: "each side", load: "Weight", loadText: "In one hand, or in all if there is a single weight", vestText: "From 1 to 20 kg", setLoad: "Set the weight", soLoad: "so", setup: m => `This includes ${m} min to change weights.`, prepare: item => `${item}: set the weight`, setupIn: "This time includes 1 minute to change the weight.", climb: (r, kg) => `When you manage ${r} and answer “Easy”, you move up to ${kg}.`, climbed: "You are at the maximum weight.", less: "Less", more: "More", lessLoad: "Less weight", moreLoad: "More weight",
   go: t => `Start ${t}`, getReady: "Get ready", switch: "Switch sides", stop: "Finish now", didSet: "Set done", skipEx: "Skip this exercise", quit: "Leave, I will resume later", paused: "Session paused. Tap “Resume” whenever you want.", restart: "Restart this session", skipped: "No exercise done: the session is not logged.",
   end: "Session done", changes: "What changes next time", noChange: "Nothing: the programme follows its course.", goOn: "Continue", seeStats: "See my progress",
   change1: (c, name) => c.k === "up" ? `Harder version: ${name}` : c.k === "down" ? `Easier version: ${name}` : `${c.v > 0 ? "+" : "−"} ${Math.abs(c.v)} ${c.k === "kg" ? "kg" : c.k === "time" ? "seconds" : "repetition" + s(Math.abs(c.v))}`,
@@ -113,7 +114,8 @@ en: {
 <p>For muscle, resting for more than one minute helps a little, and nothing shows a gain beyond 90 seconds [4]. Light weights work too, if the effort is high enough [5]. Training without equipment or with a band gives real results [2].</p>
 <p>For mobility, aim for 60 seconds in all per stretch, at least two days a week [3] [6].</p>
 <h3>Progress</h3><p>The programme adds one repetition, or 5 seconds, every two weeks. Your answer counts for more: “Easy” adds one, “Hard” removes one. At the top of the range, “Easy” raises the weight by about 5%, or suggests a harder version. The literature advises 2 to 10% [1].</p>
-<p>The 5-second steps, the 3-minute warm-up and the starting weights are our own choices. No study sets them.</p>
+<p>The site counts 1 minute to put on the weighted vest or to change the weight between two exercises.</p>
+<p>That minute, the 5-second steps, the 3-minute warm-up and the starting weights are our own choices. No study sets them.</p>
 <h3>How much to move?</h3><p>The WHO advises adults to do 150 to 300 minutes of moderate activity a week, and to strengthen their muscles on at least two days a week [7]. Everyday walking and cycling count.</p>`,
   sources: "Sources", sourceNote: "Muscles and levels were compared with free-exercise-db, a public database. We wrote the instructions and drew the characters. No health professional has reviewed this site.",
 },

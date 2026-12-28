@@ -1,6 +1,7 @@
 // Draws one person in a pose. Bones keep their length: the elbows and the
 // knees are computed from where the hands and the feet are.
 import { POSES } from "./poses.js";
+import { gear as gearOf } from "./model.js";
 
 export const PALETTES = {
   night: { skin: "#f2b797", skin2: "#c98a7c", hair: "#2a1736", top: "#fff3e8", leg: "#2b2a63", leg2: "#1d1c48", shoe: "#ffffff", gear: "#241a3f", gear2: "#6b4a78", ground: "#2a173640" },
@@ -97,7 +98,7 @@ export function draw(ex, k, P, owned = []) {
     return front ? box(W[0] - 2.4, W[1] - 4, 4.8, 8, G, 1.4) : line([W[0] - 5, W[1]], [W[0] + 5, W[1]], 2.2, G) + box(W[0] - 8, W[1] - 4, 4, 8, G, 1.3) + box(W[0] + 4, W[1] - 4, 4, 8, G, 1.3);
   };
   if (gear.load || gear.one) {
-    const opts = ex.need.find(q => q.some(x => LOADS.includes(x))) || ["db"], kinds = opts.filter(x => LOADS.includes(x)), kind = kinds.find(x => owned.includes(x)) || kinds[0];
+    const kind = gearOf(ex, owned) || "db";
     const wide = front && (kind === "bb" || kind === "ez");
     if (wide) g += line([mid[0] - 34, mid[1]], [mid[0] + 34, mid[1]], 2.4, G) + box(mid[0] - 36, mid[1] - 8, 4, 16, G, 1.5) + box(mid[0] + 32, mid[1] - 8, 4, 16, G, 1.5);
     else if (gear.one || kind === "pk") g += item(gear.one ? WR : mid, kind, true);
@@ -115,4 +116,3 @@ export function draw(ex, k, P, owned = []) {
   return shade + b + arm(N, EL, WL, 1) + leg(H, KL, FL, 1) + leg(H, KR, FR) + neck + dot(H, 5.6, P.leg) + limb(mix(H, M, .3), M, 5.4, 5.2, P.top) + limb(M, N, 5.2, 5.6, P.top) + vest
     + dot(head(13.4, -6.2), 2.7, P.hair) + dot(head(12.4, -.9), 6.2, P.hair) + dot(head(11.2, 1.3), 4.9, P.skin) + g + arm(N, ER, WR);
 }
-export const LOADS = ["db", "kb", "bb", "ez", "wb", "pk"];

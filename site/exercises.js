@@ -89,8 +89,8 @@ anklecurl|1|MR|an|h|legcurl|ankle|s|Flexion de jambe lestée|Attache les poids, 
 ankleextend|1|MR|an+ch,bn|q|kneeup|ankle|s|Lever de genou assis lesté|Attache les poids et assieds-toi droit/Lève un genou sans t'adosser/Redescends lentement|Ankle-weight seated knee raise|Strap the weights on and sit tall/Raise one knee without leaning back/Lower it slowly
 ballsquat|1|RE|bl|qg|ballsquat|ballback||Squat avec ballon au mur|Cale le ballon entre le mur et ton dos/Descends en faisant rouler le ballon/Remonte sans verrouiller les genoux|Ball wall squat|Put the ball between the wall and your back/Go down as the ball rolls/Stand up without locking the knees
 ballcurl|2|MF|bl|hg|ballcurl|ballfoot|*|Flexion des jambes sur ballon|Allonge-toi, talons sur le ballon/Monte les hanches/Ramène le ballon vers toi, puis repousse-le|Ball leg curl|Lie on your back, heels on the ball/Lift the hips/Pull the ball in, then push it away
-vestsquat|2|FM|vs|qg|squat|vest|*|Squat avec gilet lesté|=squat|Weighted vest squat|=squat
-vestlunge|2|FM|vs|qgh|lunge|vest|*s|Fente arrière avec gilet lesté|=reverselunge|Weighted vest reverse lunge|=reverselunge
+vestsquat|2|FM|vs|qg|squat|vest|*k4|Squat avec gilet lesté|=squat|Weighted vest squat|=squat
+vestlunge|2|FM|vs|qgh|lunge|vest|*sk4|Fente arrière avec gilet lesté|=reverselunge|Weighted vest reverse lunge|=reverselunge
 strapsquat|1|RS|ss|qg|strapsquat||*>squat|Squat avec sangles|Tiens les sangles, bras tendus/Descends en t'aidant un peu des bras/Remonte surtout avec les jambes|Strap-assisted squat|Hold the straps, arms straight/Go down with a little help from the arms/Stand up mostly with the legs
 strapcurl|2|MF|ss|hg|ballcurl|strapfoot:90,-10|*|Flexion des jambes avec sangles|Place les talons dans les sangles/Monte les hanches/Ramène les talons, puis repousse-les|Strap leg curl|Put your heels in the straps/Lift the hips/Pull the heels in, then push them away
 straplunge|2|MF|ss|qgh|bulgarian|strapfoot:34,-10,1|*s|Fente, pied dans la sangle|Place un pied dans la sangle, derrière toi/Descends sur la jambe avant/Remonte sans élan|Strap split squat|Put one foot in the strap behind you/Go down on the front leg/Stand up without swinging`,
@@ -114,7 +114,7 @@ chairdip|2|MFE|ch,bn|rpd|dip|box:26,65,22|*>bardip|Dips sur chaise|Cale la chais
 bardip|3|FM|pr|rpd|bardip||*|Dips aux barres parallèles|Monte en appui, bras tendus/Descends jusqu'à ce que les coudes soient pliés à angle droit/Remonte sans élan|Parallel bar dip|Support yourself on straight arms/Go down until the elbows make a right angle/Come up without swinging
 support|2|RE|pr|rpd|support||t>bardip|Appui tendu aux barres|Monte en appui, bras tendus/Baisse les épaules, loin des oreilles/Respire et tiens|Bar support hold|Support yourself on straight arms/Keep the shoulders down, away from the ears/Breathe and hold
 gripush|2|FM|ph|prd|pushup|grips|*|Pompes avec poignées|Tiens les poignées sous les épaules/Descends un peu plus bas que d'habitude/Repousse sans creuser le dos|Push-up on handles|Hold the handles under your shoulders/Go a little lower than usual/Push away without letting the back sag
-vestpush|3|FM|vs|prd|pushup|vest|*|Pompes avec gilet lesté|=pushup|Weighted vest push-up|=pushup
+vestpush|3|FM|vs|prd|pushup|vest|*k2|Pompes avec gilet lesté|=pushup|Weighted vest push-up|=pushup
 packpush|3|FM|pk|prd|pushup|pack|*k5|Pompes avec sac à dos|Serre bien les bretelles du sac/Descends la poitrine, corps droit/Repousse le sol|Backpack push-up|Tighten the straps of the backpack/Lower the chest, body straight/Push the floor away
 bandpush|3|FM|lb|prd|pushup||*|Pompes avec élastique|Passe l'élastique dans le dos et sous les mains/Descends la poitrine/Repousse le sol contre l'élastique|Band push-up|Put the band across your back and under your hands/Lower the chest/Push the floor away against the band
 ballpush|2|MF|bl|prdo|incline|ball:92,78,13|*|Pompes sur ballon|Pose les mains sur le ballon, corps droit/Descends lentement la poitrine/Repousse sans laisser rouler le ballon|Ball push-up|Put your hands on the ball, body straight/Lower the chest slowly/Push away without letting the ball roll
@@ -156,7 +156,7 @@ bandpull|2|FMR|pb+lb|bif|pullup|barfoot|*>pullup|Traction avec élastique|Fixe l
 pullup|3|FM|pb|bif|pullup||*>widepull|Traction|Pars bras tendus, paumes vers l'avant/Tire les coudes vers le bas/Redescends en contrôlant|Pull-up|Start with straight arms, palms facing away/Pull the elbows down/Lower yourself with control
 chinup|3|FM|pb|bi|pullup||*|Traction paumes vers soi|Saisis la barre, paumes vers toi/Monte le menton au-dessus de la barre/Redescends en contrôlant|Chin-up|Grip the bar, palms facing you/Bring the chin above the bar/Lower yourself with control
 widepull|3|FM|pb|bf|widepull||*|Traction prise large|Écarte les mains plus que les épaules/Tire la poitrine vers la barre/Redescends jusqu'aux bras tendus|Wide-grip pull-up|Put the hands wider than the shoulders/Pull the chest towards the bar/Go down to straight arms
-vestpull|3|F|pb+vs|bif|pullup|vest|*|Traction avec gilet lesté|=pullup|Weighted vest pull-up|=pullup
+vestpull|3|F|pb+vs|bif|pullup|vest|*k1|Traction avec gilet lesté|=pullup|Weighted vest pull-up|=pullup
 straprow|1|RMF|ss|bif|straprow||*|Tirage aux sangles|Penche-toi en arrière, corps droit/Tire les poignées vers les côtes/Reviens lentement|Strap row|Lean back, body straight/Pull the handles towards the ribs/Come back slowly
 strapraise|2|MS|ss|bd|strapraise|||Bras en Y aux sangles|Penche-toi en arrière, bras tendus/Monte les bras en Y/Reviens en contrôlant|Strap Y raise|Lean back, arms straight/Raise the arms into a Y/Come back with control
 strapcurlarm|2|M|ss|if|strapcurl|||Curl aux sangles|Penche-toi en arrière, paumes vers le haut/Plie les coudes sans les baisser/Reviens lentement|Strap biceps curl|Lean back, palms up/Bend the elbows without dropping them/Come back slowly
@@ -333,6 +333,7 @@ for (const [move, text] of Object.entries(TEXT)) for (const row of text.trim().s
     id, move, level: +level, goals, muscles, pose, prop,
     need: equipment ? equipment.replaceAll("W", HAND).split("+").map(x => x.split(",")) : [],
     main: options.includes("*"), timed: /[tb]/.test(options.split(">")[0]), block: /b/.test(options.split(">")[0]), side: /s/.test(options.split(">")[0]),
+    vest: prop === "vest",
     kg: +(options.match(/k(\d+)/)?.[1] ?? 0), harder: options.split(">")[1] ?? "",
     fr: { name: frName.replaceAll("'", "’"), cues: frCues.replaceAll("'", "’") }, en: { name: enName.replaceAll("'", "’"), cues: enCues.replaceAll("'", "’") },
   });

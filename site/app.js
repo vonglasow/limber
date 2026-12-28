@@ -2,7 +2,7 @@ import { EXERCISES as X, EQUIPMENT, ITEMS, WARM } from "./exercises.js";
 import { POSES } from "./poses.js";
 import { draw, PALETTES } from "./figure.js";
 import { TEXT, SOURCES } from "./text.js";
-import { GOALS, TIMES, WEEKS, blank, usable, possible, kept, plan, done, week, nextDay, record, answer, again, clean } from "./model.js";
+import { GOALS, TIMES, WEEKS, blank, usable, kept, plan, done, week, nextDay, record, answer, notch, gear, change, nextKg, top, again, clean } from "./model.js";
 
 const $ = q => document.querySelector(q), all = q => [...document.querySelectorAll(q)], root = document.documentElement;
 const KEY = "limber", MOVES = ["legs", "push", "pull", "core", "cardio", "mobility"];
@@ -39,12 +39,17 @@ const amount = (r, u) => u === "r" ? `${r}\u00a0${T.reps}` : r < 120 ? `${r}\u00
 const doseText = o => (o.n > 1 ? `${o.n} × ` : "") + amount(o.r, o.u) + (X.by[o.id].side ? ` ${T.each}` : "");
 const kgOf = id => S.kg[id] ?? X.by[id].kg;
 const loadText = id => X.by[id].kg ? `, ${num(kgOf(id))}\u00a0kg` : "";
+const gearName = id => T.items[gear(X.by[id], S.q)];
+// The weight is a button wherever a session is listed: it opens the sheet of the exercise.
+const loadPill = o => X.by[o.id].kg ? btn(`see:${o.id}:${o.g}`, `${gearName(o.id)}${T.colon} <b>${num(kgOf(o.id))}\u00a0kg</b>`, "sec pill", `aria-label="${T.setLoad}${T.colon} ${gearName(o.id)}, ${num(kgOf(o.id))} kg"`) : "";
+const setupText = s => s.setup ? ` ${T.setup(s.setup / 60)}` : "";
+const loadRow = (id, own = "") => `<div class="ln" id="load"><span><b>${gearName(id)}</b><br><small>${X.by[id].vest ? T.vestText : T.loadText}</small></span><span class="tag">${btn("kg:-1" + own, "−", "sec rd", `aria-label="${T.lessLoad}"`)} <b>${num(kgOf(id))} kg</b> ${btn("kg:1" + own, "+", "sec rd", `aria-label="${T.moreLoad}"`)}</span></div>`;
 const logText = r => r.reps.map(x => r.u === "s" && x >= 120 ? clockText(x) : x).join(" · ") + (r.u === "r" ? ` ${T.reps}` : r.reps.some(x => x >= 120) ? "" : ` ${T.sec}`) + (r.kg ? `, ${num(r.kg)}\u00a0kg` : "");
 const line = (a, b, tight) => `<div class="ln"${tight ? ' style="padding:7px 0"' : ""}><span>${a}</span><span class="mut" style="text-align:right">${b}</span></div>`;
 const row = (o, d) => {
   const menu = open === d + o.key;
-  return `<div class="ex">${btn("see:" + o.id, fig(o.id), "pic", `aria-label="${T.see}${T.colon} ${name(o.id)}"`)}<div><b>${name(o.id)}</b><small>${doseText(o)}${loadText(o.id)}</small></div>
-  ${btn("menu:" + d + o.key, "···", "mn", `aria-expanded="${menu}" aria-label="${T.options(name(o.id))}"`)}
+  return `<div class="ex">${btn(`see:${o.id}:${o.g}`, fig(o.id), "pic", `aria-label="${T.see}${T.colon} ${name(o.id)}"`)}<div><b>${name(o.id)}</b><small>${doseText(o)}</small></div>
+  ${btn("menu:" + d + o.key, "···", "mn", `aria-expanded="${menu}" aria-label="${T.options(name(o.id))}"`)}${loadPill(o)}
   ${menu ? `<div class="ch">${o.key[0] === "+" ? "" : btn(`swap:${o.key}:${o.id}`, T.swap, "sec")}${btn(`remove:${d}:${o.key}`, T.remove, "sec")}${btn("never:" + o.id, T.never, "sec")}</div>` : ""}</div>`;
 };
 const missing = p => p.missing.length ? `<p class="mut">${T.missing(p.missing.map(m => T.moves[m].toLowerCase()).join(", "))}</p>` : "";
@@ -74,7 +79,7 @@ const QUIZ = [
 
 const sample = () => {
   const list = [];
-  for (let w = 1; w < 5; w++) plan(S, w, X).days.forEach((s, i) => list.push({ c: 1, w, d: s.d, at: "", min: s.min - (w * 3 + i * 2) % 4, r: s.list.map((o, j) => ({ id: o.id, u: o.u, kg: X.by[o.id].kg ? kgOf(o.id) + (w > 2 ? .5 : 0) : null, ch: null, reps: Array.from({ length: o.n }, (_, k) => o.r + (o.u === "s" ? 0 : (w >> 1) - (k + j) % 2)) })) }));
+  for (let w = 1; w < 5; w++) plan(S, w, X).days.forEach((s, i) => list.push({ c: 1, w, d: s.d, at: "", min: s.min - (w * 3 + i * 2) % 4, r: s.list.map((o, j) => ({ id: o.id, u: o.u, kg: X.by[o.id].kg ? kgOf(o.id) + (w > 2 ? X.by[o.id].vest ? 1 : .5 : 0) : null, ch: null, reps: Array.from({ length: o.n }, (_, k) => o.r + (o.u === "s" ? 0 : (w >> 1) - (k + j) % 2)) })) }));
   return list;
 };
 const bars = list => { const top = Math.max(1, ...list.map(x => x.v)); return list.map(x => `<div class="rw"><span>${T.wk(x.w)}</span><i style="width:${x.v / top * 100}%"></i><b class="tag">${x.t}</b></div>`).join(""); };
@@ -108,9 +113,9 @@ const VIEWS = {
       const on = S.d.includes(d), ok = on && done(S, w, d), label = `${x.slice(0, 3)}<b>${on ? ok ? "✓" : "•" : "–"}</b>`;
       return on ? btn("day:" + d, label, ok ? "ok" : "", `${pressed(day === d)} aria-label="${x}, ${ok ? T.doneDay : T.planned}"`) : btn("rest:" + d, label, "no", `aria-label="${x}, ${T.rest}"`);
     }).join("")}</div>
-    <div class="two"><div class="stage hero"><div><h2>${T.days[day]}</h2><p>${log ? T.wasDone(log.min) : `${T.about(list.length, s.min)}. ${day === now ? T.isToday : day === next ? T.anyDay : ""}`}</p>
+    <div class="two"><div class="stage hero"><div><h2>${T.days[day]}</h2><p>${log ? T.wasDone(log.min) : `${T.about(list.length, s.min)}.${setupText(s)} ${day === now ? T.isToday : day === next ? T.anyDay : ""}`}</p>
     ${log ? btn("day:" + next, T.seeNext, "go") : btn("play", paused ? T.resume : T.start, "go")}${paused ? btn("restart", T.restart, "lk", 'style="color:inherit"') : ""}</div>${fig((log ? log.r : list)[0]?.id ?? "squat")}</div>
-    <div class="card"><h3>${log ? T.didList : T.list}</h3>${log ? log.r.map(r => line(name(r.id), logText(r))).join("") : paused ? list.map(o => line(name(o.id), doseText(o))).join("") : missing(p) + list.map(o => row(o, day)).join("") + tools(day)}</div></div></div>`;
+    <div class="card"><h3>${log ? T.didList : T.list}</h3>${log ? log.r.map(r => line(name(r.id), logText(r))).join("") : paused ? list.map(o => line(name(o.id), doseText(o) + loadText(o.id))).join("") : missing(p) + list.map(o => row(o, day)).join("") + tools(day)}</div></div></div>`;
   },
 
   prog: () => {
@@ -118,7 +123,7 @@ const VIEWS = {
     const cards = w < now ? logs.map(x => ({ d: x.d, log: x })) : [...p.days.map(s => ({ ...s, log: done(S, w, s.d) })), ...logs.filter(x => !S.d.includes(x.d)).map(x => ({ d: x.d, log: x }))].sort((a, b) => a.d - b.d);
     return `<div class="col"><div class="ln" style="padding:0"><div><h2 tabindex="-1">${T.prog}</h2><p class="mut">${T.progText}</p></div>${btn("print", T.print, "sec")}</div>
     <div class="wk">${Array.from({ length: WEEKS }, (_, i) => i + 1).map(x => btn("wk:" + x, `<span>${T.weekShort(x)}</span><small>${x < now ? "✓" : `${S.d.filter(d => done(S, x, d)).length}/${S.d.length}`}</small>`, "", `${pressed(w === x)} aria-label="${T.weekWord} ${x}"`)).join("")}</div>
-    <div class="two"><div class="col">${cards.map(s => `<div class="card"><h3>${T.days[s.d]}${s.log ? T.isDone : ""}</h3><small>${s.log ? `${s.log.min} ${T.min}` : T.about(s.list.length, s.min)}</small>${s.log ? s.log.r.map(r => line(name(r.id), logText(r), 1)).join("") : s.list.map(o => line(name(o.id), doseText(o) + loadText(o.id), 1)).join("")}</div>`).join("") || `<div class="card">${T.noLog}</div>`}</div>
+    <div class="two"><div class="col">${cards.map(s => `<div class="card"><h3>${T.days[s.d]}${s.log ? T.isDone : ""}</h3><small>${s.log ? `${s.log.min} ${T.min}` : `${T.about(s.list.length, s.min)}.${setupText(s)}`}</small>${s.log ? s.log.r.map(r => line(name(r.id), logText(r), 1)).join("") : s.list.map(o => line(name(o.id) + (X.by[o.id].kg ? `<br>${loadPill(o)}` : ""), doseText(o), 1)).join("")}</div>`).join("") || `<div class="card">${T.noLog}</div>`}</div>
     <div class="card"><h3>${T.answers}</h3><p class="mut">${T.answersText}</p>${QUIZ.map((q, i) => btn("edit:" + i, `<span><b>${T.q[i][3]}</b><small>${q.sum()}</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`, "nx", `aria-label="${T.change}${T.colon} ${T.q[i][3]}, ${q.sum()}"`)).join("")}</div></div></div>`;
   },
 
@@ -153,21 +158,21 @@ const VIEWS = {
     const frame = (id, body, extra = "") => `<div class="col"><div class="bar"><i style="width:${(c.p === "warm" ? 0 : c.x + (c.p === "feel" ? 1 : c.s / o.n)) / total * 100}%"></i></div><div class="two"><div class="stage">${big(id)}</div><div class="card col">${body}</div></div><div class="ch">${btn("pause", T.quit, "lk")}${extra}</div></div>`;
     if (c.p === "warm") { const m = WARM[warm]; return frame(m, `<div><p class="mut">${T.warmup}, ${warm + 1} / ${WARM.length}</p><h2 tabindex="-1">${name(m)}</h2></div><p>${X.by[m][L].cues[0]}</p><div class="num" id="clock">0:30</div>${warm + 1 < WARM.length ? `<p class="mut">${T.then}${T.colon} ${name(WARM[warm + 1])}</p>` : ""}<div class="ch">${btn("warmed", warm + 1 < WARM.length ? T.nextMove : T.next, "go")}${warm + 1 < WARM.length ? btn("skipwarm", T.ready2, "lk") : ""}</div>`); }
     if (c.p === "rest") {
-      const more = c.s > 0 && c.s < o.n;
-      return frame(o.id, `<div><p class="mut">${T.rest[0].toUpperCase() + T.rest.slice(1)}</p><h2 tabindex="-1">${T.breathe}</h2></div><div class="num" id="clock"></div><p>${T.then}${T.colon} <b>${e[L].name}</b>, ${more ? T.setOf(c.s + 1, o.n).toLowerCase() : doseText(o) + loadText(o.id)}</p><div class="ch">${btn("rested", T.skip, "go")}${btn("plus", T.plus, "sec")}</div>`);
+      const more = c.s > 0 && c.s < o.n, setup = more ? 0 : setupOf(c);
+      return frame(o.id, `<div><p class="mut">${T.rest[0].toUpperCase() + T.rest.slice(1)}</p><h2 tabindex="-1">${setup ? T.prepare(gearName(o.id)) : T.breathe}</h2></div><div class="num" id="clock"></div><p>${T.then}${T.colon} <b>${e[L].name}</b>, ${more ? T.setOf(c.s + 1, o.n).toLowerCase() : doseText(o)}</p>${setup ? `<p class="mut">${T.setupIn}</p>` : ""}${!more && e.kg ? loadRow(o.id) : ""}<div class="ch">${btn("rested", T.skip, "go")}${btn("plus", T.plus, "sec")}</div>`);
     }
     if (c.p === "feel") return frame(o.id, `<div><p class="mut">${T.finishedEx(e[L].name)}</p><h2 tabindex="-1">${T.feel}</h2></div><div class="ops">${["1", "0", "-1"].map(v => btn("feel:" + v, `<span><b>${T.feels[v][0]}</b><small>${T.feels[v][1]}</small></span>`, "op")).join("")}</div>`);
     const timed = o.u === "s", long = c.n >= 120;
     return frame(o.id, `<div><p class="mut">${T.exOf(c.x + 1, total)}</p><h2 tabindex="-1">${e[L].name}</h2></div><ol class="cues">${e[L].cues.map(t => `<li>${t}</li>`).join("")}</ol>
     ${o.n > 1 ? `<div><p style="margin-bottom:8px">${T.setOf(c.s + 1, o.n)}</p><div class="sets">${Array.from({ length: o.n }, (_, i) => `<i class="${i < c.s ? "f" : i === c.s ? "n" : ""}"></i>`).join("")}</div></div>` : ""}
     <div class="rep">${btn("rep:-1", "−", "", `aria-label="${T.less}"`)}<div><div class="num" id="clock">${timed && long ? clockText(c.n) : c.n}</div><span class="mut" id="unit">${timed ? long ? T.minWord : T.secWord : T.repsWord}${e.side ? " " + T.eachWord : ""}</span></div>${btn("rep:1", "+", "", `aria-label="${T.more}"`)}</div>
-    ${e.kg ? `<div class="ln"><span>${T.load}<br><small>${T.loadText}</small></span><span class="tag">${btn("kg:-1", "−", "sec rd", `aria-label="${T.lessLoad}"`)} <b>${num(kgOf(o.id))} kg</b> ${btn("kg:1", "+", "sec rd", `aria-label="${T.moreLoad}"`)}</span></div>` : ""}
+    ${e.kg ? loadRow(o.id) : ""}
     ${timed ? btn("hold", T.go(amount(c.n, "s")), "go act") : btn("did", T.didSet, "go act")}`, btn("skipex", T.skipEx, "lk"));
   },
 
   end: () => {
     const changed = last.r.filter(r => r.ch);
-    return `<div class="q card col"><h1 tabindex="-1">${T.end}</h1>${totals(last)}<div><h3>${T.changes}</h3>${changed.length ? changed.map(r => line(name(r.id), `<b>${T.change1(r.ch, X.by[r.ch.v] ? name(r.ch.v) : "")}</b>`)).join("") : `<p class="mut">${T.noChange}</p>`}</div>${btn("today", T.goOn, "go")}${btn("stats", T.seeStats, "lk")}</div>`;
+    return `<div class="q card col"><h1 tabindex="-1">${T.end}</h1>${totals(last)}<div><h3>${T.changes}</h3>${changed.length ? changed.map(r => line(name(r.id), `<b>${T.change1(r.ch, X.by[r.ch.v] ? name(r.ch.v) : "")}${r.ch.k === "kg" ? `, ${T.soLoad} ${num(kgOf(r.id))}\u00a0kg` : ""}</b>`)).join("") : `<p class="mut">${T.noChange}</p>`}</div>${btn("today", T.goOn, "go")}${btn("stats", T.seeStats, "lk")}</div>`;
   },
 };
 
@@ -235,10 +240,14 @@ function show(v, top) {
   if (v || top) { scrollTo(0, 0); $("main h1, main h2")?.focus({ preventScroll: true }); }
   else (id && document.getElementById(id) || a && all("[data-a]").find(b => b.dataset.a === a))?.focus({ preventScroll: true });
   if (view === "play" && S.cur.p === "warm") countdown(30, () => { beep(); ACTIONS.warmed(); });
-  if (view === "play" && S.cur.p === "rest") countdown(S.cur.L[S.cur.x].rest, () => { beep(1040, .35); ACTIONS.rested(); });
+  if (view === "play" && S.cur.p === "rest") countdown(restOf(S.cur), () => { beep(1040, .35); ACTIONS.rested(); });
 }
 const dialog = html => { $("#dialog").innerHTML = fix(html); if (!$("#dialog").open) $("#dialog").showModal(); $("#dialog").scrollTop = 0; watch(); };
 const shut = () => $("#dialog").close();
+const climb = (id, g) => {
+  const e = X.by[id], { r, u } = top(e, g), kg = nextKg(S, e, 1);
+  return kg > kgOf(id) ? T.climb(u === "s" ? amount(r, "s") : `${r} ${T.repsWord}`, `${num(kg)}\u00a0kg`) : T.climbed;
+};
 const options = () => {
   const s = plan(S, Math.min(week(S), WEEKS), X).days.find(x => x.d === picking.d), used = s.list.map(o => o.id);
   return kept(S, X).filter(e => !used.includes(e.id) && matches(e)).map(e => btn("take:" + e.id, `<span class="pic">${fig(e.id)}</span><span><b>${name(e.id)}</b><small>${[...e.muscles].map(m => T.muscles[m]).join(", ")}</small></span><span></span>`, "ex pickrow")).join("") || `<p>${T.nothing}</p>`;
@@ -249,6 +258,9 @@ const snapshot = () => JSON.stringify(S);
 const stopEditing = () => { if (editing) { S = JSON.parse(editing); editing = ""; } };
 
 /* a session, step by step */
+// The weight really used counts, not the one planned for next time.
+const setupOf = c => change(S, c.L, c.x, X, j => j === c.x ? kgOf(c.L[j].id) : c.r[j]?.kg);
+const restOf = c => (c.s || c.r[c.x - 1] ? c.L[c.x].rest : 0) + (c.s ? 0 : setupOf(c));
 const setDone = n => {
   const c = S.cur, o = c.L[c.x];
   c.r[c.x] ??= { id: o.id, u: o.u, reps: [], kg: null, ch: null };
@@ -257,7 +269,7 @@ const setDone = n => {
 };
 const following = () => {
   const c = S.cur;
-  if (c.x + 1 < c.L.length) { c.x++; c.s = 0; c.n = c.L[c.x].r; c.p = c.r[c.x - 1] ? "rest" : "set"; return show("", true); }
+  if (c.x + 1 < c.L.length) { c.x++; c.s = 0; c.n = c.L[c.x].r; c.p = restOf(c) ? "rest" : "set"; return show("", true); }
   spend();
   const r = c.r.filter(x => x?.reps.length), now = new Date();
   S.cur = null; day = null; view = "end";
@@ -296,7 +308,7 @@ const ACTIONS = {
   edit(i) { editing = snapshot(); step = +i; family = null; filter = "all"; find = ""; show("quiz"); },
   keep() { S.ok = true; day = null; navigator.storage?.persist?.(); show("today"); }, redo() { step = 0; show("quiz"); },
   menu(k) { open = open === k ? null : k; show(); },
-  see(id) { const e = X.by[id]; dialog(`<div class="dl"><div class="stage">${big(id)}</div><h2 id="dialog-title">${name(id)}</h2><p class="mut">${T.moves[e.move]}${T.colon} ${[...e.muscles].map(m => T.muscles[m]).join(", ")}</p><ol class="cues">${e[L].cues.map(t => `<li>${t}</li>`).join("")}</ol><div>${btn("close", T.close, "go")}</div></div>`); },
+  see(a) { const [id, g = S.g[0] || "R"] = a.split(":"), e = X.by[id]; dialog(`<div class="dl"><div class="stage">${big(id)}</div><h2 id="dialog-title">${name(id)}</h2>${e.kg ? `<div>${loadRow(id, `:${id}:${g}`)}<p class="mut" id="climb">${climb(id, g)}</p></div>` : ""}<p class="mut">${T.moves[e.move]}${T.colon} ${[...e.muscles].map(m => T.muscles[m]).join(", ")}</p><ol class="cues">${e[L].cues.map(t => `<li>${t}</li>`).join("")}</ol><div>${btn("close", T.close, "go")}</div></div>`); },
   close() { shut(); },
   swap(v) { const [key, id] = v.split(":"); picking = { key, id, d: +key[0] }; filter = X.by[id].move; find = ""; pick(); },
   add(d) { picking = { d: +d }; filter = "all"; find = ""; pick(); },
@@ -317,9 +329,17 @@ const ACTIONS = {
     show("play");
   },
   restart() { S.cur = null; ACTIONS.play(); }, pause() { show("today"); toast(T.paused); },
-  warmed() { if (++warm < WARM.length) return show("", true); ACTIONS.skipwarm(); }, skipwarm() { S.cur.p = "set"; show("", true); },
+  warmed() { if (++warm < WARM.length) return show("", true); ACTIONS.skipwarm(); }, skipwarm() { S.cur.p = restOf(S.cur) ? "rest" : "set"; show("", true); },
   rep(v) { const c = S.cur, o = c.L[c.x]; c.n = Math.max(1, c.n + v * (o.u === "r" ? 1 : X.by[o.id].block ? 30 : 5)); show(); },
-  kg(v) { const { id } = S.cur.L[S.cur.x], k = kgOf(id); S.kg[id] = Math.min(999, Math.max(0, k + v * (k < 10 || k === 10 && v < 0 ? .5 : k < 40 ? 1 : 2.5))); show(); },
+  // From a session, or from the sheet of an exercise.
+  kg(a) {
+    const [v, own, g] = a.split(":"), id = own || S.cur.L[S.cur.x].id, k = kgOf(id);
+    S.kg[id] = notch(X.by[id], k, +v, k < 10 || k === 10 && v < 0 ? .5 : k < 40 ? 1 : 2.5);
+    // Drawing the rest screen again would restart its timer.
+    if (view === "play" && S.cur.p === "rest") { $("#load").outerHTML = fix(loadRow(id)); all("#load [data-a]").find(b => b.dataset.a === "kg:" + a)?.focus(); return save(); }
+    show();
+    if (own) { $("#climb").textContent = fix(climb(id, g)); $("#dialog #load").outerHTML = fix(loadRow(id, `:${id}:${g}`)); all("#dialog [data-a]").find(b => b.dataset.a === "kg:" + a)?.focus(); }
+  },
   did() { wake(); setDone(S.cur.n); }, hold() { wake(); hold(); },
   stop() {
     const h = holding, left = Math.max(0, Math.ceil((endAt - Date.now()) / 1000)); clearInterval(timer);
@@ -364,7 +384,7 @@ addEventListener("input", e => {
   if (e.target.id === "find") { find = e.target.value; $("#checks").innerHTML = fix(checks()); watch(); }
   if (e.target.id === "pickfind") { find = e.target.value; $("#picks").innerHTML = fix(options()); watch(); }
 });
-$("#dialog").addEventListener("close", () => { if (view !== "quiz") { filter = "all"; find = ""; } });
+$("#dialog").addEventListener("close", () => { $("#dialog").innerHTML = ""; if (view !== "quiz") { filter = "all"; find = ""; } });
 addEventListener("popstate", e => {
   if ($("#dialog").open) shut();
   stopEditing();
