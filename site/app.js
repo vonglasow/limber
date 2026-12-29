@@ -3,7 +3,7 @@ import { POSES } from "./poses.js";
 import { draw, PALETTES } from "./figure.js";
 import { TEXT, SOURCES } from "./text.js";
 import { AREAS, areas } from "./areas.js";
-import { GOALS, TIMES, WEEKS, blank, usable, kept, plan, done, week, nextDay, record, answer, notch, gear, change, nextKg, top, again, clean, ZONES, zoneOf, single, balance, calendar, move } from "./model.js";
+import { GOALS, TIMES, WEEKS, blank, usable, kept, plan, done, week, nextDay, record, answer, notch, gear, change, nextKg, top, kit, again, clean, ZONES, zoneOf, single, balance, calendar, move } from "./model.js";
 
 const $ = q => document.querySelector(q), all = q => [...document.querySelectorAll(q)], root = document.documentElement;
 const KEY = "limber", MOVES = ["legs", "push", "pull", "core", "cardio", "mobility"];
@@ -49,6 +49,11 @@ const loadText = id => X.by[id].kg ? `, ${num(kgOf(id))}\u00a0kg` : "";
 const gearName = id => T.items[gear(X.by[id], S.q)];
 // The weight is a button wherever a session is listed: it opens the sheet of the exercise.
 const loadPill = o => X.by[o.id].kg ? btn(`see:${o.id}:${o.g}`, `${gearName(o.id)}${T.colon} <b>${num(kgOf(o.id))}\u00a0kg</b>`, "sec pill", `aria-label="${T.setLoad}${T.colon} ${gearName(o.id)}, ${num(kgOf(o.id))} kg"`) : "";
+// What to take out before the session. Nothing is said when it needs nothing.
+const kitText = list => {
+  const all = kit(S, list, X).map(({ item, kg }) => T.items[item] + (kg.length ? ` (${kg.map(num).join(T.and)}\u00a0kg)` : ""));
+  return all.length ? `<p class="kit"><b>${T.kit}${T.colon}</b> ${all.join(", ")}</p>` : "";
+};
 const setupText = s => s.setup ? ` ${T.setup(s.setup / 60)}` : "";
 const loadRow = (id, own = "") => `<div class="ln" id="load"><span><b>${gearName(id)}</b><br><small>${X.by[id].vest ? T.vestText : T.loadText}</small></span><span class="tag">${btn("kg:-1" + own, "−", "sec rd", `aria-label="${T.lessLoad}"`)} <b>${num(kgOf(id))} kg</b> ${btn("kg:1" + own, "+", "sec rd", `aria-label="${T.moreLoad}"`)}</span></div>`;
 const logText = r => r.reps.map(x => r.u === "s" && x >= 120 ? clockText(x) : x).join(" · ") + (r.u === "r" ? ` ${T.reps}` : r.reps.some(x => x >= 120) ? "" : ` ${T.sec}`) + (r.kg ? `, ${num(r.kg)}\u00a0kg` : "");
@@ -157,7 +162,7 @@ const VIEWS = {
       const d = slot(i), on = d !== undefined, ok = on && done(S, w, d), label = `${x.slice(0, 3)}<b>${on ? ok ? "✓" : "•" : "–"}</b>`;
       return on ? btn("day:" + d, label, ok ? "ok" : "", `${pressed(day === d)} aria-label="${x}, ${ok ? T.doneDay : T.planned}"`) : btn("rest:" + i, label, "no", `aria-label="${x}, ${T.rest}"`);
     }).join("")}</div>
-    <div class="two"><div class="col"><div class="stage hero"><div><h2>${T.days[cal[day]]}</h2><p>${log ? T.wasDone(log.min) : `${T.about(list.length, s.min)}.${setupText(s)} ${day === now ? T.isToday : day === next ? T.anyDay : ""}`}</p>
+    <div class="two"><div class="col"><div class="stage hero"><div><h2>${T.days[cal[day]]}</h2><p>${log ? T.wasDone(log.min) : `${T.about(list.length, s.min)}.${setupText(s)} ${day === now ? T.isToday : day === next ? T.anyDay : ""}`}</p>${log ? "" : kitText(list)}
     ${log ? btn("day:" + next, T.seeNext, "go") : btn("play", paused ? T.resume : T.start, "go")}${paused ? btn("restart", T.restart, "lk", 'style="color:inherit"') : ""}</div>${fig((log ? log.r : list)[0]?.id ?? "squat")}</div>
     <div class="ch">${btn("free", T.free, "sec")}${log ? "" : btn("moving", T.move, "sec")}</div></div>
     <div class="card"><h3>${log ? T.didList : T.list}</h3>${log ? log.r.map(r => line(name(r.id), logText(r))).join("") : paused ? list.map(o => line(name(o.id), doseText(o) + loadText(o.id))).join("") : missing(p) + list.map(o => row(o, day)).join("") + tools(day)}</div></div></div>`;
@@ -204,7 +209,7 @@ const VIEWS = {
   play: () => {
     const c = S.cur, o = c.L[c.x], e = X.by[o.id], total = c.L.length;
     const frame = (id, body, extra = "") => `<div class="col"><div class="bar"><i style="width:${(c.p === "warm" ? 0 : c.x + (c.p === "feel" ? 1 : c.s / o.n)) / total * 100}%"></i></div><div class="two"><div class="stage">${big(id)}</div><div class="card col">${body}</div></div><div class="ch">${btn("pause", T.quit, "lk")}${extra}</div></div>`;
-    if (c.p === "warm") { const m = WARM[warm]; return frame(m, `<div><p class="mut">${T.warmup}, ${warm + 1} / ${WARM.length}</p><h2 tabindex="-1">${name(m)}</h2></div><p>${words(m).cues[0]}</p><div class="num" id="clock">0:30</div>${warm + 1 < WARM.length ? `<p class="mut">${T.then}${T.colon} ${name(WARM[warm + 1])}</p>` : ""}<div class="ch">${btn("warmed", warm + 1 < WARM.length ? T.nextMove : T.next, "go")}${warm + 1 < WARM.length ? btn("skipwarm", T.ready2, "lk") : ""}</div>`); }
+    if (c.p === "warm") { const m = WARM[warm]; return frame(m, `<div><p class="mut">${T.warmup}, ${warm + 1} / ${WARM.length}</p><h2 tabindex="-1">${name(m)}</h2></div><p>${words(m).cues[0]}</p><div class="num" id="clock">0:30</div>${warm + 1 < WARM.length ? `<p class="mut">${T.then}${T.colon} ${name(WARM[warm + 1])}</p>` : ""}${kitText(c.L)}<div class="ch">${btn("warmed", warm + 1 < WARM.length ? T.nextMove : T.next, "go")}${warm + 1 < WARM.length ? btn("skipwarm", T.ready2, "lk") : ""}</div>`); }
     if (c.p === "rest") {
       const more = c.s > 0 && c.s < o.n, setup = more ? 0 : setupOf(c);
       return frame(o.id, `<div><p class="mut">${T.rest[0].toUpperCase() + T.rest.slice(1)}</p><h2 tabindex="-1">${setup ? T.prepare(gearName(o.id)) : T.breathe}</h2></div><div class="num" id="clock"></div><p>${T.then}${T.colon} <b>${name(o.id)}</b>, ${more ? T.setOf(c.s + 1, o.n).toLowerCase() : doseText(o)}</p>${setup ? `<p class="mut">${T.setupIn}</p>` : ""}${!more && e.kg ? loadRow(o.id) : ""}<div class="ch">${btn("rested", T.skip, "go")}${btn("plus", T.plus, "sec")}</div>`);
@@ -310,7 +315,7 @@ const BOXES = {
     const s = single(S, box.z, box.n, Math.min(week(S), WEEKS), X);
     box.s = s;
     return `<h2 id="dialog-title">${T.free}</h2><p class="mut">${T.freeText}</p>${zoneChips()}<h3>${T.length}</h3>${numbers(TIMES, n => `${n} ${T.min}`)}
-    <div aria-live="polite">${!box.z.length ? `<p>${T.pickZone}</p>` : !s ? `<p>${T.nothing}</p>` : `<p><b>${T.about(s.list.length, s.min)}.</b>${setupText(s)}${s.min < box.n * .7 ? " " + T.short : ""}</p>`}</div>
+    <div aria-live="polite">${!box.z.length ? `<p>${T.pickZone}</p>` : !s ? `<p>${T.nothing}</p>` : `<p><b>${T.about(s.list.length, s.min)}.</b>${setupText(s)}${s.min < box.n * .7 ? " " + T.short : ""}</p>${kitText(s.list)}`}</div>
     ${S.cur ? `<p class="mut">${T.replacesPaused}</p>` : ""}<div class="ch">${s ? btn("freego", T.start, "go") : ""}${btn("close", T.close, "lk")}</div>${s ? `<div>${s.list.map(o => line(name(o.id), doseText(o) + loadText(o.id), 1)).join("")}</div>` : ""}`;
   },
   move: () => {

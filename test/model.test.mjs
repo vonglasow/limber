@@ -200,3 +200,18 @@ test("new settings read from a file are checked, and old zones become unticked e
   const old = clean({ ...make({}), zone: { shoulders: 0, legs: 2, moon: 0 }, hurt: { back: "2027-01-01" } }, X, ITEMS);
   assert.deepEqual(old.off, X.list.filter(e => zoneOf(e) === "shoulders").map(e => e.id)); assert.ok(!("zone" in old) && !("hurt" in old));
 });
+
+test("kit: what a session needs, once each, with its weights", async () => {
+  const { kit } = await import("../site/model.js"), { EXERCISES: X } = await import("../site/exercises.js");
+  const ids = X.list.filter(e => e.kg && !e.vest && e.need.length === 1 && e.need[0].includes("db")).slice(0, 2).map(e => e.id), o = l => l.map(id => ({ id }));
+  const S = { q: ["ch", "db", "vs", "rg"], kg: { [ids[0]]: 12, [ids[1]]: 8 } };
+  assert.deepEqual(kit(S, o(["squat", "plank"]), X), []);
+  assert.deepEqual(kit(S, o([...ids, ids[0]]), X), [{ item: "db", kg: [8, 12] }]);
+  assert.deepEqual(kit(S, o(["vestsquat"]), X).map(x => x.item), ["vs"]);
+  assert.deepEqual(kit(S, o(["straprow", "chairdip"]), X), [{ item: "rg", kg: [] }, { item: "ch", kg: [] }]);
+  for (const e of X.list) {
+    const own = e.need.map(any => any.at(-1)), got = kit({ q: own, kg: {} }, o([e.id]), X);
+    assert.deepEqual(new Set(got.map(x => x.item)), new Set(own), e.id);
+    assert.equal(got.some(x => x.kg.length), !!e.kg, e.id);
+  }
+});

@@ -56,6 +56,19 @@ export const gear = (e, owned) => {
   const kinds = (e.need.find(q => q.some(x => LOADS.includes(x))) || []).filter(x => LOADS.includes(x));
   return kinds.find(x => owned.includes(x)) || kinds[0];
 };
+// Everything a session needs, in the order of use, with the weights of each load.
+export function kit(S, list, X) {
+  const out = new Map();
+  for (const { id } of list) {
+    const e = X.by[id], load = e.kg ? gear(e, S.q) : "";
+    const used = e.need.map(any => any.includes(load) ? load : any.find(x => S.q.includes(x)) || any[0]);
+    for (const x of used) {
+      if (!out.has(x)) out.set(x, new Set());
+      if (x === load) out.get(x).add(S.kg[id] ?? e.kg);
+    }
+  }
+  return [...out].map(([item, kg]) => ({ item, kg: [...kg].sort((a, b) => a - b) }));
+}
 export const CHANGE = 60;
 // Seconds to prepare the weight of exercise i: the same item was loaded differently
 // earlier in the session, or the vest has to be put on.
