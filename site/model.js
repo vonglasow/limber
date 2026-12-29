@@ -15,6 +15,15 @@ export const RULES = {
   E: { moves: ["cardio", "legs", "core", "cardio", "push", "pull"], sets: 2, reps: [15, 25], rest: 45 },
   S: { moves: ["mobility", "core", "mobility", "mobility", "legs"], sets: 2, reps: [8, 12], rest: 15 },
 };
+// The equipment that serves each goal. A chair or a step helps, but does not guide the choice.
+// Loads for strength; loads, bands and suspension for muscle; cardio machines for endurance.
+const SUITS = {
+  R: ["db", "kb", "bb", "pk", "wb", "vs", "lb", "mn", "ss", "rg", "pb", "bl", "md", "jr", "bk", "tm", "rw", "el"],
+  F: ["db", "kb", "bb", "ez", "pk", "vs", "an", "ss", "rg", "pb", "pr", "aw"],
+  M: ["db", "kb", "bb", "ez", "pk", "wb", "vs", "an", "lb", "mn", "ss", "rg", "pb", "pr", "aw"],
+  E: ["bk", "tm", "rw", "el", "jr", "kb", "md", "sp", "lb", "mn"],
+  S: ["fr", "tw", "lb", "bl"],
+};
 const HOLD = [20, 60], STRETCH = [30, 60], BLOCK = [300, 900];
 // Short sessions: fewer sets and less rest, to keep several exercises.
 const SHORT = { 10: { sets: 2, rest: 60 }, 20: { sets: 3, rest: 90 } };
@@ -105,11 +114,18 @@ export function session(S, w, L, X) {
 
 // Every session of one week. Same answers, same result. With zones, only those are worked.
 export function plan(S, w, X, zones = []) {
-  const all = kept(S, X), only = zones.length > 0, next = {}, seen = {}, missing = new Set();
+  const all = kept(S, X), only = zones.length > 0, next = {}, seen = {}, turns = {}, missing = new Set();
   const pool = only ? all.filter(e => zones.includes(zoneOf(e))) : all;
   // Some zones have few exercises: those where the zone helps complete the session.
   const wide = only ? all.filter(e => zones.some(z => works(e, z))) : pool;
   let spin = 0;
+  const items = Object.fromEntries(all.map(e => [e.id, kit(S, [e], X).map(x => x.item)]));
+  // An exercise that uses equipment made for the goal goes first. The items take turns.
+  const suited = (e, g) => {
+    const l = items[e.id].filter(x => SUITS[g].includes(x)); if (!l.length) return 0;
+    const used = x => turns[x] || 0, own = S.q.filter(x => SUITS[g].includes(x) && all.some(k => items[k.id].includes(x)));
+    return (e.main ? 40 : 14) - Math.min(12, 3 * (Math.min(...l.map(used)) - Math.min(...own.map(used))));
+  };
   const days = S.d.map((d, i) => {
     const picks = [], used = new Set(), worked = new Set();
     let left = S.t * 60 - WARMUP, last = "", filled = 0, failed = 0, spare = null;
@@ -127,8 +143,8 @@ export function plan(S, w, X, zones = []) {
       }
       if (!c.length) c = pool.filter(e => !used.has(e.id));
       const liked = e => S.fav.includes(e.id);
-      const score = e => (seen[e.id] || 0) * (liked(e) ? 10 : 100) - (liked(e) ? 70 : 0) - (e.goals.includes(g) ? 30 : 0) - (e.main ? 14 : 0)
-        - ("FM".includes(g) && e.kg && !e.vest ? 12 : 0) - e.level * 5 + (worked.has(e.move + e.muscles[0]) ? 16 : 0) + hash(S.seed + S.c + e.id) * 12;
+      const score = e => (seen[e.id] || 0) * (liked(e) ? 10 : e.block ? 30 : 100) - (liked(e) ? 70 : 0) - (e.goals.includes(g) ? 30 : 0) - (e.main ? 14 : 0)
+        - suited(e, g) - e.level * 5 + (worked.has(e.move + e.muscles[0]) ? 16 : 0) + hash(S.seed + S.c + e.id) * 12;
       const scored = c.map(e => [score(e), e]).sort((a, b) => a[0] - b[0]);
       const key = `${d}-${j}`;
       let e = scored[0][1];
@@ -152,6 +168,7 @@ export function plan(S, w, X, zones = []) {
       const chosen = X.by[S.sw[key]];
       if (chosen && usable(S, chosen) && !S.off.includes(chosen.id) && !used.has(chosen.id)) { used.add(e.id); e = chosen; }
       used.add(e.id); seen[e.id] = (seen[e.id] || 0) + 1; worked.add(e.move + e.muscles[0]);
+      for (const x of items[e.id] || []) turns[x] = (turns[x] || 0) + 1;
       left -= time; last = e.move;
       const pick = { id: e.id, g, key, ...(max && { max }) };
       spare ??= pick;

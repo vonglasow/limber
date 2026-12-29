@@ -54,6 +54,13 @@ const kitText = list => {
   const all = kit(S, list, X).map(({ item, kg }) => T.items[item] + (kg.length ? ` (${kg.map(num).join(T.and)}\u00a0kg)` : ""));
   return all.length ? `<p class="kit"><b>${T.kit}${T.colon}</b> ${all.join(", ")}</p>` : "";
 };
+// What a week does with the equipment: how many exercises use each item, and what stays out.
+const gearText = days => {
+  if (!S.q.length) return "";
+  const n = {}; days.forEach(s => s.list.forEach(o => kit(S, [o], X).forEach(({ item }) => n[item] = (n[item] || 0) + 1)));
+  const used = S.q.filter(x => n[x]).sort((a, b) => n[b] - n[a]), out = S.q.filter(x => !n[x] && !EQUIPMENT.home.includes(x));
+  return `<p class="mut">${used.length ? `${T.gearUsed}${T.colon} ${used.map(x => `${T.items[x]} (${n[x]})`).join(", ")}. ` : ""}${out.length ? `${T.gearOut}${T.colon} ${out.map(x => T.items[x]).join(", ")}.` : ""}</p>`;
+};
 // The extra sessions still to come, and the exercises of one of them.
 const extras = () => S.extra.filter(x => x.at >= iso()).sort((a, b) => a.at < b.at ? -1 : 1);
 const extraAt = at => S.extra.find(x => x.at === at);
@@ -156,7 +163,7 @@ const VIEWS = {
 
   ready: () => {
     const p = plan(S, 1, X);
-    return `<div class="col"><div><h1 tabindex="-1">${T.ready}</h1><p style="margin-top:8px">${T.readyText(S.d.length)}</p>${fresh ? `<p class="mut" style="margin-top:8px">${T.freshText}</p>` : ""}</div>${missing(p)}<div class="week">${p.days.map(s => `<div class="card"><h3>${T.days[s.d]}</h3><small>${T.about(s.list.length, s.min)}</small><div style="margin-top:8px">${s.list.map(o => row(o, s.d)).join("")}</div>${tools(s.d)}</div>`).join("")}</div>
+    return `<div class="col"><div><h1 tabindex="-1">${T.ready}</h1><p style="margin-top:8px">${T.readyText(S.d.length)}</p>${fresh ? `<p class="mut" style="margin-top:8px">${T.freshText}</p>` : ""}</div>${gearText(p.days)}${missing(p)}<div class="week">${p.days.map(s => `<div class="card"><h3>${T.days[s.d]}</h3><small>${T.about(s.list.length, s.min)}</small><div style="margin-top:8px">${s.list.map(o => row(o, s.d)).join("")}</div>${tools(s.d)}</div>`).join("")}</div>
     <div class="ch">${btn("keep", T.keep, "go")}${btn("redo", T.redo, "lk")}</div></div>`;
   },
 
@@ -186,7 +193,7 @@ const VIEWS = {
     const now = week(S), w = Math.min(shown || now, WEEKS), p = plan(S, w, X), cal = calendar(S, w), logs = S.log.filter(x => x.c === S.c && x.w === w).sort((a, b) => a.d - b.d);
     const card = x => ({ d: x.on ?? x.d, log: x });
     const cards = (w < now ? logs.map(card) : [...p.days.map(s => ({ ...s, d: cal[s.d], log: done(S, w, s.d) })), ...logs.filter(x => x.free || !S.d.includes(x.d)).map(card)]).sort((a, b) => a.d - b.d);
-    return `<div class="col"><div class="ln" style="padding:0"><div><h2 tabindex="-1">${T.prog}</h2><p class="mut">${T.progText}</p></div>${btn("print", T.print, "sec")}</div>
+    return `<div class="col"><div class="ln" style="padding:0"><div><h2 tabindex="-1">${T.prog}</h2><p class="mut">${T.progText}</p></div>${btn("print", T.print, "sec")}</div>${w < now ? "" : gearText(p.days)}
     <div class="wk">${Array.from({ length: WEEKS }, (_, i) => i + 1).map(x => btn("wk:" + x, `<span>${T.weekShort(x)}</span><small>${x < now ? "✓" : `${S.d.filter(d => done(S, x, d)).length}/${S.d.length}`}</small>`, "", `${pressed(w === x)} aria-label="${T.weekWord} ${x}"`)).join("")}</div>
     <div class="two"><div class="col">${cards.map(s => `<div class="card"><h3>${T.days[s.d]}${s.log?.free ? `, ${T.free.toLowerCase()}` : ""}${s.log ? T.isDone : ""}</h3><small>${s.log ? `${s.log.min} ${T.min}` : `${T.about(s.list.length, s.min)}.${setupText(s)}`}</small>${s.log ? s.log.r.map(r => line(name(r.id), logText(r), 1)).join("") : s.list.map(o => line(name(o.id) + (X.by[o.id].kg ? `<br>${loadPill(o)}` : ""), doseText(o), 1)).join("")}</div>`).join("") || `<div class="card">${T.noLog}</div>`}</div>
     <div class="col">${balanceCard(w, w < now)}<div class="card"><h3>${T.answers}</h3><p class="mut">${T.answersText}</p>${QUIZ.map((q, i) => btn("edit:" + i, `<span><b>${T.q[i][3]}</b><small>${q.sum()}</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`, "nx", `aria-label="${T.change}${T.colon} ${T.q[i][3]}, ${q.sum()}"`)).join("")}<div class="again"><p class="mut">${T.freshWhy}</p>${btn("fresh", T.fresh, "sec")}</div></div></div></div></div>`;

@@ -236,3 +236,10 @@ test("extra sessions: kept by the log, cleaned, and stable", () => {
   const one = () => single(S, ["core"], 20, 1, X, 3).list.map(o => o.id), was = one();
   record(S, { c: 1, w: 1, d: 1, free: true, at: "2026-12-29", min: 5, r: [] }); assert.deepEqual(one(), was);
 });
+
+test("equipment: what serves the goal is used, and every item takes its turn", () => {
+  const share = (g, q, ok) => { let n = 0, all = 0; for (const l of [1, 2, 3]) for (const seed of "abcd") for (const s of plan(make({ g: [g], q, l, seed }), 1, X).days) for (const o of s.list) { all++; if (X.by[o.id].need.some(a => a.some(x => ok.includes(x)))) n++; } return n / all; };
+  for (const [g, q, min] of [["R", ["db"], .5], ["R", ["db", "vs", "rg"], .55], ["F", ["db"], .75], ["M", ["db"], .75], ["M", ["lb"], .5], ["E", ["kb"], .4]]) assert.ok(share(g, q, q) >= min, `${g} ${q} ${share(g, q, q)}`);
+  for (const seed of "abcd") { const list = plan(make({ q: ["db", "vs", "rg"], l: 2, seed }), 1, X).days.flatMap(s => s.list.flatMap(o => X.by[o.id].need.flat())); for (const x of ["db", "vs", "rg"]) assert.ok(list.includes(x), `${seed} ${x}`); }
+  assert.ok(plan(make({ g: ["E"], q: ["bk"] }), 1, X).days.some(s => s.list.some(o => X.by[o.id].need.flat().includes("bk"))));
+});
