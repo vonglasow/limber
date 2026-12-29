@@ -3,7 +3,7 @@ import { POSES } from "./poses.js";
 import { draw, PALETTES } from "./figure.js";
 import { TEXT, SOURCES } from "./text.js";
 import { AREAS, areas } from "./areas.js";
-import { GOALS, TIMES, WEEKS, blank, usable, kept, plan, done, week, nextDay, record, answer, notch, gear, change, nextKg, top, kit, again, clean, ZONES, zoneOf, single, balance, calendar, move } from "./model.js";
+import { GOALS, TIMES, WEEKS, blank, usable, kept, plan, done, week, nextDay, record, answer, notch, gear, change, nextKg, top, kit, again, clean, ZONES, zoneOf, single, complement, balance, calendar, move } from "./model.js";
 
 const $ = q => document.querySelector(q), all = q => [...document.querySelectorAll(q)], root = document.documentElement;
 const KEY = "limber", MOVES = ["legs", "push", "pull", "core", "cardio", "mobility"];
@@ -53,6 +53,17 @@ const loadPill = o => X.by[o.id].kg ? btn(`see:${o.id}:${o.g}`, `${gearName(o.id
 const kitText = list => {
   const all = kit(S, list, X).map(({ item, kg }) => T.items[item] + (kg.length ? ` (${kg.map(num).join(T.and)}\u00a0kg)` : ""));
   return all.length ? `<p class="kit"><b>${T.kit}${T.colon}</b> ${all.join(", ")}</p>` : "";
+};
+// The extra sessions still to come, and the exercises of one of them.
+const extras = () => S.extra.filter(x => x.at >= iso()).sort((a, b) => a.at < b.at ? -1 : 1);
+const extraAt = at => S.extra.find(x => x.at === at);
+const extraList = x => single(S, x.z, x.t, Math.min(week(S), WEEKS), X, x.k);
+const dayOf = at => (new Date(at + "T12:00").getDay() + 6) % 7;
+// English days keep their capital.
+const dayName = at => at === iso() ? T.todayWord : L === "fr" ? T.days[dayOf(at)].toLowerCase() : T.days[dayOf(at)];
+const extraCard = x => {
+  const l = extraList(x);
+  return `<div class="card col"><h3>${T.free}, ${dayName(x.at)}</h3><p class="mut">${lower(x.z).replace(/^./, c => c.toUpperCase())}. ${l ? T.about(l.list.length, l.min) + "." : T.nothing}</p>${l ? kitText(l.list) : ""}<div class="ch">${l ? btn("extrago:" + x.at, T.start, x.at === iso() ? "go" : "sec") : ""}${btn("free:" + x.at, T.change, "sec")}${btn("extradel:" + x.at, T.drop2, "lk")}</div></div>`;
 };
 const setupText = s => s.setup ? ` ${T.setup(s.setup / 60)}` : "";
 const loadRow = (id, own = "") => `<div class="ln" id="load"><span><b>${gearName(id)}</b><br><small>${X.by[id].vest ? T.vestText : T.loadText}</small></span><span class="tag">${btn("kg:-1" + own, "−", "sec rd", `aria-label="${T.lessLoad}"`)} <b>${num(kgOf(id))} kg</b> ${btn("kg:1" + own, "+", "sec rd", `aria-label="${T.moreLoad}"`)}</span></div>`;
@@ -154,18 +165,21 @@ const VIEWS = {
     if (w > WEEKS) return `<div class="q card col"><h1 tabindex="-1">${T.finished}</h1><p>${T.finishedText}</p>${btn("again", T.again, "go")}${btn("free", T.free, "sec")}${btn("stats", T.seeStats, "lk")}</div>`;
     const p = plan(S, w, X), next = nextDay(S, w), cal = calendar(S, w), slot = x => S.d.find(d => cal[d] === x), now = slot(weekday()), n = S.d.filter(d => done(S, w, d)).length;
     const free = S.cur?.free;
+    // The extra session of today comes first, the others after the programme.
+    const more = today => extras().filter(x => (x.at === iso()) === today && !(free && S.cur.at === x.at)).map(extraCard).join("");
     if (!S.d.includes(day)) day = S.cur && !free && S.cur.w === w ? S.cur.d : now !== undefined && !done(S, w, now) ? now : next;
     const s = p.days.find(x => x.d === day), log = done(S, w, day), paused = !free && S.cur?.d === day && S.cur.w === w, list = paused ? S.cur.L : s.list;
     return `<div class="col"><div class="ln" style="padding:0"><h2 tabindex="-1">${T.week(w)}</h2><span class="mut">${T.count(n, S.d.length)}</span></div>
-    ${nudge()}${free ? `<div class="card col"><h3>${T.freePaused}</h3><p class="mut">${S.cur.L.map(o => name(o.id)).join(", ")}</p><div class="ch">${btn("resume", T.resume, "go")}${btn("drop", T.drop, "lk")}</div></div>` : ""}
+    ${nudge()}${free ? `<div class="card col"><h3>${T.freePaused}</h3><p class="mut">${S.cur.L.map(o => name(o.id)).join(", ")}</p><div class="ch">${btn("resume", T.resume, "go")}${btn("drop", T.drop, "lk")}</div></div>` : ""}${more(true)}
     <div class="d7">${T.days.map((x, i) => {
-      const d = slot(i), on = d !== undefined, ok = on && done(S, w, d), label = `${x.slice(0, 3)}<b>${on ? ok ? "✓" : "•" : "–"}</b>`;
-      return on ? btn("day:" + d, label, ok ? "ok" : "", `${pressed(day === d)} aria-label="${x}, ${ok ? T.doneDay : T.planned}"`) : btn("rest:" + i, label, "no", `aria-label="${x}, ${T.rest}"`);
+      const at = iso(i - weekday()), ahead = i >= weekday(), has = ahead && extraAt(at);
+      const d = slot(i), on = d !== undefined, ok = on && done(S, w, d), label = `${x.slice(0, 3)}<b>${on ? ok ? "✓" : "•" : has ? "•" : ahead ? "+" : "–"}</b>`;
+      return on ? btn("day:" + d, label, ok ? "ok" : "", `${pressed(day === d)} aria-label="${x}, ${ok ? T.doneDay : T.planned}"`) : ahead ? btn("free:" + at, label, has ? "" : "no", `aria-label="${x}, ${has ? T.free : T.rest + ", " + T.addFree}"`) : btn("rest:" + i, label, "no", `aria-label="${x}, ${T.rest}"`);
     }).join("")}</div>
     <div class="two"><div class="col"><div class="stage hero"><div><h2>${T.days[cal[day]]}</h2><p>${log ? T.wasDone(log.min) : `${T.about(list.length, s.min)}.${setupText(s)} ${day === now ? T.isToday : day === next ? T.anyDay : ""}`}</p>${log ? "" : kitText(list)}
     ${log ? btn("day:" + next, T.seeNext, "go") : btn("play", paused ? T.resume : T.start, "go")}${paused ? btn("restart", T.restart, "lk", 'style="color:inherit"') : ""}</div>${fig((log ? log.r : list)[0]?.id ?? "squat")}</div>
     <div class="ch">${btn("free", T.free, "sec")}${log ? "" : btn("moving", T.move, "sec")}</div></div>
-    <div class="card"><h3>${log ? T.didList : T.list}</h3>${log ? log.r.map(r => line(name(r.id), logText(r))).join("") : paused ? list.map(o => line(name(o.id), doseText(o) + loadText(o.id))).join("") : missing(p) + list.map(o => row(o, day)).join("") + tools(day)}</div></div></div>`;
+    <div class="card"><h3>${log ? T.didList : T.list}</h3>${log ? log.r.map(r => line(name(r.id), logText(r))).join("") : paused ? list.map(o => line(name(o.id), doseText(o) + loadText(o.id))).join("") : missing(p) + list.map(o => row(o, day)).join("") + tools(day)}</div></div>${more(false)}</div>`;
   },
 
   prog: () => {
@@ -198,7 +212,7 @@ const VIEWS = {
   set: () => `<div class="q col"><h2 tabindex="-1">${T.settings}</h2>
     <div class="card col"><h3>${T.colours}</h3><div class="ops">${Object.entries(T.themes).map(([k, x]) => option("theme:" + k, ...x, S.theme === k, 1)).join("")}</div></div>
     <div class="card col"><h3>${T.language}</h3><div class="ch">${btn("speak:fr", "Français", "", pressed(L === "fr"))}${btn("speak:en", "English", "", pressed(L === "en"))}</div></div>
-    <div class="card">${option("sound", T.sound, T.soundText, S.sound)}</div>
+    <div class="card"><div class="ops">${option("sound", T.sound, T.soundText, S.sound)}${option("voice", T.voice, T.voiceText, S.voice)}</div></div>
     <div class="card col"><h3>${T.data}</h3><p class="mut">${T.dataText}</p><div class="ch">${btn("export", T.export, "sec")}${btn("import", T.import, "sec")}</div><div class="again"><p class="mut">${T.freshWhy}</p>${btn("fresh", T.fresh, "sec")}</div><div class="again"><p class="mut">${T.wipeWhy}</p>${btn("wipe", sure ? T.wipeSure : T.wipe, "lk")}</div></div>
     <div class="card col"><h3>${T.install}</h3><p class="mut">${T.installText}</p>${installer ? `<div>${btn("install", T.installGo, "sec")}</div>` : ""}</div>
     <div class="card">${btn("rules", `<span><b>${T.howLink}</b></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`, "nx")}</div>
@@ -260,6 +274,36 @@ const beep = (hz = 880, long = .18) => {
   const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime;
   o.frequency.value = hz; g.gain.setValueAtTime(.25, t); g.gain.exponentialRampToValueAtTime(.001, t + long); o.connect(g).connect(audio.destination); o.start(t); o.stop(t + long);
 };
+// The voice of the device says what comes next. Only a voice that works on the device
+// itself: some browsers send the text to a server for the others.
+const speech = window.speechSynthesis;
+const VOICES = /thomas|am[ée]lie|audrey|marie|samantha|daniel|karen/i;
+const ownVoice = () => {
+  const own = speech?.getVoices().filter(v => v.localService && v.lang.slice(0, 2).toLowerCase() === L) || [];
+  return own.find(v => v.default) || own.find(v => VOICES.test(v.name)) || own[0];
+};
+ownVoice(); // the first call only asks for the list
+let saying = null, said = "";
+const hush = () => { if (saying) speech.cancel(); saying = null; };
+const say = text => {
+  const voice = S.voice && ownVoice(); if (!voice) return false;
+  hush(); saying = new SpeechSynthesisUtterance(fix(text)); saying.voice = voice; saying.lang = voice.lang; speech.speak(saying);
+  return true;
+};
+const spoken = (r, u) => u === "r" ? `${r} ${unit(r, T.repsWord)}` : [r >= 120 && `${Math.floor(r / 60)} ${T.minWord}`, (r < 120 || r % 60) && `${r < 120 ? r : r % 60} ${unit(r < 120 ? r : r % 60, T.secWord)}`].filter(Boolean).join(" ");
+const spokenKit = (list, title) => { const all = kit(S, list, X).map(({ item, kg }) => T.items[item] + (kg.length ? `, ${kg.map(num).join(T.and)} ${T.kilos}` : "")); return all.length ? ` ${title}: ${all.join(". ")}.` : ""; };
+const spokenEx = o => `${name(o.id)}. ${o.n > 1 ? T.setsOf(o.n) + " " : ""}${spoken(o.r, o.u)}${X.by[o.id].side ? ", " + T.eachWord : ""}.${spokenKit([o], T.gearWord)}`;
+// Said once at each step: drawing the page again must not repeat it.
+const announce = () => {
+  const c = S.cur, o = c.L[c.x], id = `${c.x}/${c.s}`, now = `${c.p} ${c.p === "warm" ? warm : id}`;
+  if (now === said) return;
+  const heard = said === "rest " + id; said = now;
+  if (c.p === "warm") return say((warm ? "" : T.warmup + ". ") + name(WARM[warm]) + "." + (warm ? "" : spokenKit(c.L, T.kit)));
+  if (c.p === "feel") return say(T.feel);
+  if (c.p === "rest") return say(c.s ? T.breathe + "." : `${T.then}: ${spokenEx(o)}`);
+  if (!c.s && !heard) return say(spokenEx(o));
+  say(`${o.n > 1 ? T.setOf(c.s + 1, o.n) + ". " : name(o.id) + ". "}${spoken(c.n, o.u)}.`);
+};
 let lock = null;
 const keepAwake = async on => {
   try { if (on && !lock && document.visibilityState === "visible") { lock = await navigator.wakeLock?.request("screen"); lock?.addEventListener("release", () => lock = null); } else if (!on && lock) { await lock.release(); lock = null; } } catch { lock = null; }
@@ -293,6 +337,7 @@ function show(v, top) {
   $("#app").innerHTML = fix(VIEWS[view]()); if (!v) all("#app [role=group]").forEach((x, i) => x.scrollLeft = slid[i] || 0); watch(); save(); keepAwake(view === "play");
   if (v || top) { scrollTo(0, 0); $("main h1, main h2")?.focus({ preventScroll: true }); }
   else (id && document.getElementById(id) || a && all("[data-a]").find(b => b.dataset.a === a))?.focus({ preventScroll: true });
+  if (view === "play") announce(); else { said = ""; hush(); }
   if (view === "play" && S.cur.p === "warm") countdown(30, () => { beep(); ACTIONS.warmed(); });
   if (view === "play" && S.cur.p === "rest") countdown(restOf(S.cur), () => { beep(1040, .35); ACTIONS.rested(); });
 }
@@ -312,11 +357,12 @@ const zoneChips = () => `<div class="ch">${ZONES.map(z => btn("bz:" + z, T.zones
 const numbers = (list, text) => `<div class="ch">${list.map(n => btn("bn:" + n, text(n), "", pressed(box.n === n))).join("")}</div>`;
 const BOXES = {
   free: () => {
-    const s = single(S, box.z, box.n, Math.min(week(S), WEEKS), X);
+    const s = extraList({ z: box.z, t: box.n, k: box.salt }), now = box.at === iso(), cal = calendar(S, Math.min(week(S), WEEKS));
+    const days = T.days.map((_, i) => iso(i)).map((at, i) => { const d = (weekday() + i) % 7, taken = S.d.some(x => cal[x] === d); return `<option value="${at}" ${at === box.at ? "selected" : ""}>${i ? T.days[d] : T.todayWord[0].toUpperCase() + T.todayWord.slice(1)}${taken ? `, ${T.planned}` : ""}</option>`; });
     box.s = s;
-    return `<h2 id="dialog-title">${T.free}</h2><p class="mut">${T.freeText}</p>${zoneChips()}<h3>${T.length}</h3>${numbers(TIMES, n => `${n} ${T.min}`)}
+    return `<h2 id="dialog-title">${T.free}</h2><p class="mut">${T.freeText}</p><label class="daysel"><b>${T.dayWord}</b><select id="boxday">${days.join("")}</select></label><div><h3>${T.zone}</h3>${box.auto ? `<p class="mut">${T.autoZones}</p>` : ""}</div>${zoneChips()}<h3>${T.length}</h3>${numbers(TIMES, n => `${n} ${T.min}`)}
     <div aria-live="polite">${!box.z.length ? `<p>${T.pickZone}</p>` : !s ? `<p>${T.nothing}</p>` : `<p><b>${T.about(s.list.length, s.min)}.</b>${setupText(s)}${s.min < box.n * .7 ? " " + T.short : ""}</p>${kitText(s.list)}`}</div>
-    ${S.cur ? `<p class="mut">${T.replacesPaused}</p>` : ""}<div class="ch">${s ? btn("freego", T.start, "go") : ""}${btn("close", T.close, "lk")}</div>${s ? `<div>${s.list.map(o => line(name(o.id), doseText(o) + loadText(o.id), 1)).join("")}</div>` : ""}`;
+    ${S.cur && now ? `<p class="mut">${T.replacesPaused}</p>` : ""}<div class="ch">${s ? now ? btn("freego", T.start, "go") : btn("freeadd", T.addTo(dayName(box.at)), "go") : ""}${btn("close", T.close, "lk")}</div>${s ? `<div>${s.list.map(o => line(name(o.id), doseText(o) + loadText(o.id), 1)).join("")}</div>` : ""}`;
   },
   move: () => {
     const w = week(S), cal = calendar(S, w);
@@ -327,7 +373,14 @@ const BOXES = {
   },
 };
 const drawBox = () => { const a = document.activeElement?.dataset?.a; dialog(`<div class="dl">${BOXES[box.k]()}</div>`); if (a) all("#dialog [data-a]").find(b => b.dataset.a === a)?.focus({ preventScroll: true }); };
-const openBox = (k, n) => { box = { k, n, z: [] }; drawBox(); };
+const openBox = (k, at = iso()) => {
+  const x = extraAt(at);
+  box = { k, at, n: x?.t ?? Math.min(S.t, 20), z: x?.z ?? [], salt: x?.k ?? S.log.length, auto: !x };
+  if (k === "free" && !x) propose();
+  drawBox();
+};
+const propose = () => box.z = complement(S, Math.min(week(S), WEEKS), X, dayOf(box.at));
+const startFree = (list, at) => { wake(); warm = 0; S.cur = { w: Math.min(week(S), WEEKS), d: weekday(), free: true, ...(at && { at }), L: list, x: 0, s: 0, n: list[0].r, p: "warm", ms: 0, r: [] }; show("play"); };
 const toggle = (list, v) => list.includes(v) ? list.filter(x => x !== v) : [...list, v];
 const snapshot = () => JSON.stringify(S);
 const stopEditing = () => { if (editing) { S = JSON.parse(editing); editing = ""; fresh = false; } };
@@ -352,12 +405,13 @@ const finish = () => {
   S.cur = null; day = null; view = "end";
   if (!r.length) { view = "play"; show("today"); return toast(T.skipped); }
   last = { c: S.c, w: c.w, d: c.d, at: iso(), ...(c.free ? { free: true } : real !== undefined && real !== c.d && { on: real }), min: Math.max(1, Math.round(c.ms / 6e4)), r };
+  if (c.at) S.extra = S.extra.filter(x => x.at !== c.at);
   record(S, last); show("", true);
 };
 const hold = () => {
   const c = S.cur, both = X.by[c.L[c.x].id].side, n = c.n; let side = 1;
   const label = t => { $("#unit").textContent = fix(t); };
-  const run = () => { holding = { n, side }; label(both ? `${side} / 2` : T.secWord); beep(1040, .35); countdown(n, () => { beep(1040, .35); if (both && side === 1) { side = 2; holding = { n, side, wait: true }; label(T.switch); countdown(5, run, true); } else setDone(n); }, true); };
+  const run = () => { holding = { n, side }; label(both ? `${side} / 2` : T.secWord); beep(1040, .35); countdown(n, () => { beep(1040, .35); if (both && side === 1) { side = 2; holding = { n, side, wait: true }; label(T.switch); say(T.switch); countdown(5, run, true); } else setDone(n); }, true); };
   holding = { n, side, wait: true };
   all(".rep button").forEach(b => b.disabled = true);
   const b = $("[data-a=hold]"); b.textContent = T.stop; b.dataset.a = "stop";
@@ -379,9 +433,14 @@ const ACTIONS = {
     before = v === "undo" ? null : old; show(); ($("[data-a='bulk:undo']") || $("#bulk button"))?.focus({ preventScroll: true });
   },
   fav(id) { S.fav = toggle(S.fav, id); const on = $("#dialog").open; show(); if (on) { const b = $(`#dialog [data-a="fav:${id}"]`); b.outerHTML = fix(favBtn(id)); $(`#dialog [data-a="fav:${id}"]`).focus(); } },
-  free() { openBox("free", S.t); }, moving() { openBox("move"); },
-  bz(z) { box.z = toggle(box.z, z); drawBox(); }, bn(n) { box.n = +n; drawBox(); },
-  freego() { wake(); warm = 0; const { list } = box.s; S.cur = { w: Math.min(week(S), WEEKS), d: weekday(), free: true, L: list, x: 0, s: 0, n: list[0].r, p: "warm", ms: 0, r: [] }; shut(); show("play"); },
+  free(at) { openBox("free", at || undefined); }, moving() { openBox("move"); },
+  bz(z) { box.auto = false; box.z = toggle(box.z, z); drawBox(); }, bn(n) { box.n = +n; drawBox(); },
+  freego() { const { list } = box.s, at = extraAt(box.at)?.at; shut(); startFree(list, at); },
+  // One extra session a day. Those of the past are forgotten.
+  freeadd() { S.extra = [...extras().filter(x => x.at !== box.at), { at: box.at, z: box.z, t: box.n, k: box.salt }]; shut(); show(); toast(T.added(dayName(box.at))); },
+  extrago(at) { if (S.cur?.r.length && !sure) { sure = true; return toast(T.pausedLost); } startFree(extraList(extraAt(at)).list, at); },
+  extradel(at) { S.extra = S.extra.filter(x => x.at !== at); show(); },
+  voice() { S.voice = !S.voice; show(); if (!S.voice) return hush(); if (!say(T.voiceOn)) toast(T.noVoice); },
   resume() { wake(); warm = 0; show("play"); }, drop() { S.cur = null; show(); },
   moveto(x) { move(S, week(S), day, +x); shut(); show(); },
   later() { S.backup = iso(); show(); },
@@ -469,6 +528,7 @@ addEventListener("click", e => {
 addEventListener("change", e => {
   const t = e.target;
   if (t.dataset.c) { S.off = toggle(S.off, t.dataset.c); before = null; t.closest(".ex").classList.toggle("off", !t.checked); $("#kept").textContent = keptCount(); $("#bulk").innerHTML = fix(bulk()); save(); }
+  if (t.id === "boxday") { box.at = t.value; const x = extraAt(box.at); if (x) Object.assign(box, { z: x.z, n: x.t, salt: x.k, auto: false }); else if (box.auto) propose(); drawBox(); $("#boxday").focus(); }
   if (t.id === "chart") { chart = t.value; show(); }
   if (t.id === "file" && t.files[0]) t.files[0].text().then(text => {
     pending = t.files[0].size < 2e7 ? load(text) : null;

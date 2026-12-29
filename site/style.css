@@ -173,3 +173,4 @@ th,td{text-align:left;padding:8px 8px 8px 0;border-bottom:1px solid var(--line);
   #print section{break-inside:avoid}
   #print th,#print td{font-size:9.5pt;padding:4pt 6pt 4pt 0;border-color:#999}
 }
+.daysel{display:grid;gap:8px;justify-items:start}

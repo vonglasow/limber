@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { EXERCISES as X, ITEMS, EQUIPMENT, WARM } from "../site/exercises.js";
-import { GOALS, TIMES, WEEKS, RULES, blank, plan, dose, done, week, nextDay, record, answer, change, CHANGE, again, clean, kept, usable, ZONES, zoneOf, single, balance, calendar, move } from "../site/model.js";
+import { GOALS, TIMES, WEEKS, RULES, blank, plan, dose, done, week, nextDay, record, answer, change, CHANGE, again, clean, kept, usable, ZONES, zoneOf, single, complement, balance, calendar, move } from "../site/model.js";
 
 const make = o => ({ ...blank(), ok: true, g: ["R"], l: 1, d: [0, 2, 4], t: 30, ...o });
 const log = (S, w, d) => record(S, { c: S.c, w, d, at: "2026-01-05", min: 30, r: [{ id: "squat", u: "r", reps: [10, 10], kg: null, ch: null }] });
@@ -214,4 +214,25 @@ test("kit: what a session needs, once each, with its weights", async () => {
     assert.deepEqual(new Set(got.map(x => x.item)), new Set(own), e.id);
     assert.equal(got.some(x => x.kg.length), !!e.kg, e.id);
   }
+});
+
+test("complement: an extra session spares the main muscles of the days around", () => {
+  for (const d of [[0, 2, 4], [0, 1, 2, 3, 4, 5, 6], [3]]) for (const t of TIMES) for (const g of [["R"], ["F", "M"], ["S"]]) {
+    const S = make({ d, t, g }), cal = calendar(S, 1), days = plan(S, 1, X).days;
+    for (let on = 0; on < 7; on++) {
+      const z = complement(S, 1, X, on), near = days.filter(s => [0, 1, 6].includes((cal[s.d] - on + 7) % 7)).flatMap(s => s.list.map(o => zoneOf(X.by[o.id])));
+      assert.ok(z.length >= 1 && z.length <= 3, `${d} ${on} ${z}`);
+      for (const x of z) assert.ok(x === "mobility" || x === "cardio" || !near.includes(x), `${d} ${on} ${x}`);
+      assert.ok(single(S, z, 20, 1, X).list.length);
+    }
+  }
+});
+
+test("extra sessions: kept by the log, cleaned, and stable", () => {
+  const S = make({}); S.extra = [{ at: "2026-12-30", z: ["arms", "mobility"], t: 20, k: 3 }];
+  assert.deepEqual(clean(JSON.parse(JSON.stringify(S)), X, ITEMS).extra, S.extra);
+  const bad = clean({ ...S, voice: false, extra: [null, 4, { at: "x", z: ["arms"] }, { at: "2026-12-30", z: ["<b>", "arms"], t: 7, k: "a" }, { at: "2026-12-30", z: ["legs"] }, { at: "2026-12-31", z: [] }] }, X, ITEMS);
+  assert.deepEqual(bad.extra, [{ at: "2026-12-30", z: ["arms"], t: 20, k: 0 }]); assert.equal(bad.voice, false);
+  const one = () => single(S, ["core"], 20, 1, X, 3).list.map(o => o.id), was = one();
+  record(S, { c: 1, w: 1, d: 1, free: true, at: "2026-12-29", min: 5, r: [] }); assert.deepEqual(one(), was);
 });

@@ -7,8 +7,8 @@ gives you eight weeks of sessions, guides you through each one with an animated
 character and a timer, and adjusts the next ones to your answers.
 
 You can filter the exercises by area and by equipment to keep or remove many at
-once, mark favourites, move a session to another day, or add one session outside
-the programme.
+once, mark favourites, move a session to another day, or plan an extra session that
+completes the programme. The voice of the device announces what comes next.
 
 The page is static: no server, no account, no tracker, no request to another
 site. The programme and the log stay in the browser. The interface is in

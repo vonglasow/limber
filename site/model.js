@@ -25,8 +25,8 @@ const hash = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.c
 
 export const blank = () => ({
   v: 1, ok: false, g: [], l: 0, d: [], t: 30, q: [], off: [], sw: {}, del: {}, add: {},
-  fav: [], mv: {}, backup: "",
-  adj: {}, kg: {}, up: {}, log: [], c: 1, seed: "a", cur: null, theme: "auto", lang: "", sound: true,
+  fav: [], mv: {}, extra: [], backup: "",
+  adj: {}, kg: {}, up: {}, log: [], c: 1, seed: "a", cur: null, theme: "auto", lang: "", sound: true, voice: true,
 });
 
 export const usable = (S, e) => e.need.every(any => any.some(x => S.q.includes(x)));
@@ -169,8 +169,9 @@ export function plan(S, w, X, zones = []) {
 }
 
 // One session outside the programme, for some zones only.
-export function single(S, zones, t, w, X) {
-  const one = { ...S, t, d: [0], sw: {}, del: {}, add: {}, seed: S.seed + S.log.length };
+// A session planned for later keeps its salt, or each log would change its exercises.
+export function single(S, zones, t, w, X, salt = S.log.length) {
+  const one = { ...S, t, d: [0], sw: {}, del: {}, add: {}, seed: S.seed + salt };
   return kept(S, X).some(e => zones.includes(zoneOf(e))) ? plan(one, w, X, zones).days[0] : null;
 }
 
@@ -181,6 +182,22 @@ export function balance(S, w, X) {
   S.log.filter(x => x.c === S.c && x.w === w).forEach(x => x.r.forEach(r => count(r.id, r.reps.length, true)));
   if (w >= week(S)) plan(S, w, X).days.forEach(s => { if (!done(S, w, s.d)) s.list.forEach(o => count(o.id, o.n)); });
   return out;
+}
+
+// The zones that complete the programme on one day of the week. Never a muscle worked as
+// the main one that day, the day before or the day after; then those the week works least.
+export function complement(S, w, X, on) {
+  const all = balance(S, w, X), cal = calendar(S, w), close = x => [0, 1, 6].includes((x - on + 7) % 7);
+  const near = [
+    ...plan(S, w, X).days.filter(s => close(cal[s.d])).flatMap(s => (done(S, w, s.d)?.r || s.list).map(o => o.id)),
+    ...S.log.filter(x => x.free && x.c === S.c && x.w === w && close(x.d)).flatMap(x => x.r.map(r => r.id)),
+  ].map(id => X.by[id]);
+  const some = kept(S, X), order = l => l.filter(z => some.some(e => zoneOf(e) === z)).sort((a, b) => rate[a] - rate[b]);
+  const rate = Object.fromEntries(ZONES.map(z => [z, all[z].all + near.filter(e => works(e, z)).length]));
+  const body = order(Object.keys(BODY).filter(z => !near.some(e => zoneOf(e) === z))).slice(0, 2);
+  const calm = order(["mobility", "cardio"]);
+  const out = [...body, ...calm.slice(0, 3 - Math.max(1, body.length))];
+  return ZONES.filter(z => out.includes(z));
 }
 
 // A session keeps the name of its day in the programme. This gives the day it is
@@ -255,7 +272,7 @@ export function answer(S, e, o, w, v, X) {
 export function again(S) {
   const reached = weekly(Math.min(week(S), WEEKS));
   for (const id of new Set(S.log.filter(x => x.c === S.c).flatMap(x => x.r.map(r => r.id)))) S.adj[id] = (S.adj[id] || 0) + reached;
-  S.c++; S.sw = {}; S.del = {}; S.add = {}; S.mv = {}; S.cur = null;
+  S.c++; S.sw = {}; S.del = {}; S.add = {}; S.mv = {}; S.extra = []; S.cur = null;
 }
 
 // Anything read from storage or from a file goes through here first.
@@ -282,10 +299,12 @@ export function clean(raw, X, equipment) {
   for (const [z, v] of Object.entries(raw.zone && typeof raw.zone === "object" ? raw.zone : {})) if (v === 0 && ZONES.includes(z)) S.off = [...new Set([...S.off, ...X.list.filter(e => zoneOf(e) === z || raw.strict === true && works(e, z)).map(e => e.id)])];
   S.fav = list(raw.fav, known); S.backup = date(raw.backup) ? raw.backup : "";
   S.mv = map(raw.mv, k => /^[1-8]-[0-6]$/.test(k), x => day(x) ? x : undefined);
+  S.extra = (Array.isArray(raw.extra) ? raw.extra : []).filter((x, i, l) => x && date(x.at) && l.findIndex(y => y?.at === x.at) === i).slice(0, 14)
+    .map(x => ({ at: x.at, z: list(x.z, z => ZONES.includes(z)), t: TIMES.includes(x.t) ? x.t : 20, k: int(x.k, 0, 9999, 0) })).filter(x => x.z.length);
   S.up = map(raw.up, known, x => known(x) ? x : undefined);
   S.c = int(raw.c, 1, 999, 1); S.seed = /^[a-z0-9]{1,12}$/.test(raw.seed) ? raw.seed : "a";
   S.theme = ["auto", "light", "night"].includes(raw.theme) ? raw.theme : "auto";
-  S.lang = ["fr", "en"].includes(raw.lang) ? raw.lang : ""; S.sound = raw.sound !== false;
+  S.lang = ["fr", "en"].includes(raw.lang) ? raw.lang : ""; S.sound = raw.sound !== false; S.voice = raw.voice !== false;
   S.log = (Array.isArray(raw.log) ? raw.log : []).slice(-5000).map(x => x && day(x.d) && /^\d{4}-\d\d-\d\d$/.test(x.at) ? {
     c: int(x.c, 1, 999, 1), w: int(x.w, 1, WEEKS, 1), d: x.d, at: x.at, min: int(x.min, 0, 600, 0), ...(x.end === true && { end: true }), ...(x.free === true && { free: true }), ...(day(x.on) && { on: x.on }), r: (Array.isArray(x.r) ? x.r : []).slice(0, 60).map(result).filter(Boolean),
   } : null).filter(Boolean);
@@ -295,7 +314,7 @@ export function clean(raw, X, equipment) {
     const L = c.L.slice(0, 60).map(o => o && known(o.id) && GOALS.includes(o.g) ? { id: o.id, g: o.g, key: String(o.key).slice(0, 60), n: int(o.n, 1, 20, 2), r: int(o.r, 1, 9999, 10), u: o.u === "s" ? "s" : "r", rest: int(o.rest, 0, 600, 60) } : null);
     if (L.length && L.every(Boolean)) {
       const x = int(c.x, 0, L.length - 1, 0), s = int(c.s, 0, L[x].n, 0);
-      S.cur = { w: int(c.w, 1, WEEKS, 1), d: c.d, ...(c.free === true && { free: true }), L, x, s, n: int(c.n, 1, 9999, L[x].r), p: c.p === "set" && s >= L[x].n ? "feel" : c.p,
+      S.cur = { w: int(c.w, 1, WEEKS, 1), d: c.d, ...(c.free === true && { free: true }), ...(c.free === true && date(c.at) && { at: c.at }), L, x, s, n: int(c.n, 1, 9999, L[x].r), p: c.p === "set" && s >= L[x].n ? "feel" : c.p,
         ms: int(c.ms, 0, 36e6, 0), r: (Array.isArray(c.r) ? c.r : []).slice(0, 60).map(result) };
     }
   }
