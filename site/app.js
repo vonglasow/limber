@@ -2,6 +2,7 @@ import { EXERCISES as X, EQUIPMENT, ITEMS, WARM, onRings } from "./exercises.js"
 import { POSES } from "./poses.js";
 import { draw, PALETTES } from "./figure.js";
 import { TEXT, SOURCES } from "./text.js";
+import { AREAS, areas } from "./areas.js";
 import { GOALS, TIMES, WEEKS, blank, usable, kept, plan, done, week, nextDay, record, answer, notch, gear, change, nextKg, top, again, clean, ZONES, zoneOf, single, balance, calendar, move } from "./model.js";
 
 const $ = q => document.querySelector(q), all = q => [...document.querySelectorAll(q)], root = document.documentElement;
@@ -73,15 +74,19 @@ const keptCount = () => { const c = choices(); return T.kept(c.filter(e => !S.of
 // The equipment that filters the list: nothing, or an item the person owns.
 const items = () => ["none", ...S.q].filter(x => choices().some(e => holds(e, x)));
 const holds = (e, x) => x === "none" ? !e.need.length : e.need.flat().includes(x);
-const listed = () => choices().filter(e => (!byZone.length || byZone.includes(zoneOf(e))) && (!byItem.length || byItem.some(x => holds(e, x))) && matches(e));
+// How much an exercise works the areas chosen. The most demanding come first.
+const PARTS = Object.fromEntries(X.list.map(e => [e.id, areas(e)]));
+const effort = e => Math.max(0, ...byZone.map(a => PARTS[e.id][a] || 0));
+const partText = e => [[2, T.much], [1, T.little]].map(([n, t]) => [t, AREAS.filter(a => PARTS[e.id][a] === n).map(a => T.areas[a].toLowerCase()).join(", ")]).filter(x => x[1]).map(x => x[0] + T.colon + " " + x[1]).join("<br>");
+const listed = () => choices().filter(e => (!byZone.length || effort(e)) && (!byItem.length || byItem.some(x => holds(e, x))) && matches(e)).sort((a, b) => effort(b) - effort(a));
 const checks = () => listed().map(e => `<div class="ex pickable ${S.off.includes(e.id) ? "off" : ""}">${btn("see:" + e.id, fig(e.id), "pic", `aria-label="${T.see}${T.colon} ${name(e.id)}"`)}
-  <label for="c-${e.id}" style="cursor:pointer"><b>${name(e.id)}</b><small>${[...e.muscles].map(m => T.muscles[m]).join(", ")}</small></label>${btn("fav:" + e.id, S.fav.includes(e.id) ? "♥" : "♡", "hb", `${pressed(S.fav.includes(e.id))} aria-label="${T.like}${T.colon} ${name(e.id)}"`)}<input type="checkbox" id="c-${e.id}" data-c="${e.id}" ${S.off.includes(e.id) ? "" : "checked"}></div>`).join("");
+  <label for="c-${e.id}" style="cursor:pointer"><b>${name(e.id)}</b><small>${partText(e)}</small></label>${btn("fav:" + e.id, S.fav.includes(e.id) ? "♥" : "♡", "hb", `${pressed(S.fav.includes(e.id))} aria-label="${T.like}${T.colon} ${name(e.id)}"`)}<input type="checkbox" id="c-${e.id}" data-c="${e.id}" ${S.off.includes(e.id) ? "" : "checked"}></div>`).join("");
 // What can be done at once to the exercises shown.
 const bulk = () => {
   const l = listed(), all = l.length === choices().length, on = l.some(e => !S.off.includes(e.id)), off = l.some(e => S.off.includes(e.id));
   return `<b aria-live="polite">${l.length ? T.shown(l.length) : T.nothing}</b><div class="ch">${l.length && !all ? btn("bulk:only", T.keepThese, "sec") : ""}${on ? btn("bulk:off", all ? T.dropAll : T.dropThese, "sec") : ""}${off ? btn("bulk:on", all ? T.keepAll : T.backThese, "sec") : ""}${before ? btn("bulk:undo", T.undo, "lk") : ""}</div>`;
 };
-const filters = (act, title, list, text, on) => `<div><small>${title}</small><div class="ch" role="group" aria-label="${title}">${list.map(x => btn(`${act}:${x}`, text(x), "", pressed(on.includes(x)))).join("")}</div></div>`;
+const filters = (act, title, list, text, on) => `<div><small>${title}</small><div class="ch ${list.length > 8 ? "many" : ""}" role="group" aria-label="${title}">${list.map(x => btn(`${act}:${x}`, text(x), "", pressed(on.includes(x)))).join("")}</div></div>`;
 const relist = () => { $("#kept").textContent = keptCount(); $("#bulk").innerHTML = fix(bulk()); $("#checks").innerHTML = fix(checks()); watch(); };
 const unfilter = () => { byZone = []; byItem = []; before = null; filter = "all"; find = ""; };
 
@@ -96,7 +101,7 @@ const QUIZ = [
     return `<div class="fam">${btn("fam:" + k, `<span><b>${T.groups[k]}</b><small>${own.length ? own.map(x => T.items[x]).join(", ") : list.slice(0, 3).map(x => T.items[x]).join(", ") + "…"}</small></span><span aria-hidden="true">${on ? "−" : "+"}</span>`, "op", `aria-expanded="${on}"`)}${on ? `<div class="ch">${list.map(x => btn("q:" + x, T.items[x], "", pressed(S.q.includes(x)))).join("")}</div>` : ""}</div>`;
   }).join("")}</div>`, sum: () => S.q.length ? S.q.map(x => T.items[x]).join(", ") : T.none },
   { ok: () => kept(S, X).length, body: () => `<p><b id="kept" aria-live="polite">${keptCount()}</b></p><input type="search" id="find" value="${find.replace(/[&"<]/g, "")}" placeholder="${T.search}" aria-label="${T.search}">
-    ${filters("byzone", T.zone, ZONES, z => T.zones[z], byZone)}${items().length > 1 ? filters("byitem", T.q[3][3], items(), x => x === "none" ? T.bare : T.items[x], byItem) : ""}
+    ${filters("byzone", T.zone, AREAS, a => T.areas[a], byZone)}${items().length > 1 ? filters("byitem", T.q[3][3], items(), x => x === "none" ? T.bare : T.items[x], byItem) : ""}
     <div class="bulk" id="bulk">${bulk()}</div><div id="checks">${checks()}</div>`, sum: keptCount },
 ];
 

@@ -148,7 +148,7 @@ th,td{text-align:left;padding:8px 8px 8px 0;border-bottom:1px solid var(--line);
 .hb{background:none;padding:0;width:44px;font-size:24px;line-height:1}
 .hb[aria-pressed=true]{color:var(--ac)}
 .ch[role=group]{margin-top:6px}
-@media(max-width:760px){.ch[role=group]{flex-wrap:nowrap;overflow-x:auto;margin:6px -18px 0;padding:3px 18px;scrollbar-width:none}.ch[role=group] button{flex:none}.bulk{padding:12px}.bulk .sec{padding:8px 14px}}
+@media(max-width:760px){.ch[role=group]{flex-wrap:nowrap;overflow-x:auto;margin:6px -18px 0;padding:3px 18px;scrollbar-width:none}.ch[role=group] button{flex:none}.ch[role=group].many{display:grid;grid-template-rows:auto auto;grid-auto-flow:column;grid-auto-columns:max-content}.ex.pickable{grid-template-columns:54px minmax(0,1fr) 38px 32px;gap:8px}.pickable small{font-size:14px;line-height:1.35;display:block}.pickable .hb{width:38px}.pickable input{margin:2px}.bulk{padding:12px}.bulk .sec{padding:8px 14px}}
 .fav{color:var(--ac)}
 .ch .sec[aria-pressed=true]{background:var(--soft);color:var(--ink)}
 .bal .rw{grid-template-columns:minmax(0,150px) minmax(0,1fr) 62px}

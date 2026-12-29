@@ -10,6 +10,7 @@ fr: {
   levels: [["Débutant", "Je commence ou je reprends"], ["Intermédiaire", "Je m'entraîne de temps en temps"], ["Avancé", "Je m'entraîne chaque semaine"]],
   groups: { home: "Dans la maison", small: "Petit matériel", weights: "Poids", large: "Grand matériel" },
   items: { ch: "Chaise", tb: "Table solide", st: "Marche ou escalier", tw: "Serviette", pk: "Sac à dos chargé", wb: "Bouteilles d'eau", mt: "Tapis", lb: "Élastique long", mn: "Mini-bandes", jr: "Corde à sauter", aw: "Roue abdominale", ph: "Poignées de pompes", ss: "Sangles de suspension", rg: "Anneaux de gymnastique", fr: "Rouleau de massage", bl: "Gros ballon", md: "Médecine-ball", sp: "Step", vs: "Gilet lesté", an: "Poids de chevilles", db: "Haltères", kb: "Kettlebell", bb: "Barre et disques", ez: "Barre EZ", bn: "Banc", pb: "Barre de traction", pr: "Barres parallèles", rk: "Rack", bk: "Vélo", tm: "Tapis de course", rw: "Rameur", el: "Elliptique" },
+  areas: { shoulders: "Épaules", chest: "Poitrine", upperback: "Haut du dos", lowerback: "Bas du dos", arms: "Bras", wrists: "Poignets", abs: "Abdos", hips: "Hanches", glutes: "Fessiers", thighs: "Cuisses", knees: "Genoux", calves: "Mollets", ankles: "Chevilles", cardio: "Cardio", mobility: "Mobilité" }, much: "Beaucoup", little: "Un peu",
   zones: { legs: "Jambes et fessiers", chest: "Poitrine", shoulders: "Épaules", back: "Dos", arms: "Bras", core: "Abdos", cardio: "Cardio", mobility: "Mobilité" },
 
   zone: "Zone", bare: "Sans matériel", shown: n => `${n} exercice${s(n)} affiché${s(n)}`, keepThese: "Garder seulement ceux-ci", dropThese: "Retirer ceux-ci", backThese: "Remettre ceux-ci", keepAll: "Tout garder", dropAll: "Tout retirer", undo: "Annuler ce changement",
@@ -57,6 +58,7 @@ fr: {
   cantSave: "Ton navigateur refuse d'enregistrer. Exporte ton suivi avant de fermer la page.", printed: "Limber : programme de 8 semaines",
   rules: `<h3>Les séances</h3><p>Chaque séance commence par 3 minutes d'échauffement. Le programme alterne ensuite tes objectifs, un exercice après l'autre. Pour chacun, il prend un mouvement différent : jambes, poussée, tirage, tronc, cardio ou mobilité. Les exercices qui font travailler le plus de muscles passent d'abord [1]. Il s'arrête quand la durée choisie est atteinte.</p>
 <p>Un exercice aimé passe devant les autres. Ce choix est le nôtre.</p>
+<h3>Les zones</h3><p>Dans la liste des exercices, « Beaucoup » et « Un peu » disent l'effort demandé à une zone. Pour les genoux et les chevilles, nous sommes partis de mesures publiées [9] [10], puis nous avons classé les autres exercices par ressemblance. Pour les hanches et les poignets, le classement est notre estimation. Il compte l'effort, pas l'appui des genoux au sol.</p>
 <h3>Séries, répétitions et repos</h3><p>Voici le réglage intermédiaire. Un débutant fait une série de moins, avec 2 séries au minimum. En niveau avancé, on en fait une de plus. Dans les séances de 10 et 20 minutes, le site limite les séries et le repos.</p>
 <table><tr><th>Objectif<th>Séries<th>Répétitions<th>Repos</tr><tr><td>Remise en forme<td>2<td>10 à 15<td>1 min</tr><tr><td>Force<td>3<td>4 à 8<td>2 min 30</tr><tr><td>Muscle<td>3<td>8 à 12<td>1 min 15</tr><tr><td>Endurance<td>2<td>15 à 25<td>45 s</tr><tr><td>Mobilité<td>2<td>30 à 60 s<td>15 s</tr></table>
 <p>Pour la force, les études portent surtout sur des charges lourdes : 1 à 6 répétitions et 3 minutes de repos ou plus [1]. À la maison, les charges sont souvent plus légères. Le site compense avec des variantes plus dures. Il raccourcit aussi le repos pour tenir dans ta durée : si tu soulèves lourd, repose-toi plus longtemps.</p>
@@ -77,6 +79,7 @@ en: {
   levels: [["Beginner", "I am starting or coming back"], ["Intermediate", "I train from time to time"], ["Advanced", "I train every week"]],
   groups: { home: "Around the house", small: "Small equipment", weights: "Weights", large: "Large equipment" },
   items: { ch: "Chair", tb: "Solid table", st: "Step or stairs", tw: "Towel", pk: "Loaded backpack", wb: "Water bottles", mt: "Mat", lb: "Long band", mn: "Mini-bands", jr: "Jump rope", aw: "Ab wheel", ph: "Push-up handles", ss: "Suspension straps", rg: "Gymnastic rings", fr: "Foam roller", bl: "Stability ball", md: "Medicine ball", sp: "Aerobic step", vs: "Weighted vest", an: "Ankle weights", db: "Dumbbells", kb: "Kettlebell", bb: "Barbell and plates", ez: "EZ bar", bn: "Bench", pb: "Pull-up bar", pr: "Parallel bars", rk: "Rack", bk: "Bike", tm: "Treadmill", rw: "Rowing machine", el: "Elliptical" },
+  areas: { shoulders: "Shoulders", chest: "Chest", upperback: "Upper back", lowerback: "Lower back", arms: "Arms", wrists: "Wrists", abs: "Abs", hips: "Hips", glutes: "Glutes", thighs: "Thighs", knees: "Knees", calves: "Calves", ankles: "Ankles", cardio: "Cardio", mobility: "Mobility" }, much: "A lot", little: "A little",
   zones: { legs: "Legs and glutes", chest: "Chest", shoulders: "Shoulders", back: "Back", arms: "Arms", core: "Abs", cardio: "Cardio", mobility: "Mobility" },
 
   zone: "Area", bare: "No equipment", shown: n => `${n} exercise${s(n)} shown`, keepThese: "Keep only these", dropThese: "Remove these", backThese: "Put these back", keepAll: "Keep all", dropAll: "Remove all", undo: "Undo this change",
@@ -124,6 +127,7 @@ en: {
   cantSave: "Your browser refuses to save. Export your log before you close the page.", printed: "Limber: 8-week programme",
   rules: `<h3>The sessions</h3><p>Every session starts with a 3-minute warm-up. The programme then alternates your goals, one exercise after the other. For each one it takes a different movement: legs, push, pull, core, cardio or mobility. The exercises that work the most muscles come first [1]. It stops when it reaches the length you chose.</p>
 <p>An exercise you like goes before the others. This choice is ours.</p>
+<h3>The areas</h3><p>In the list of exercises, “A lot” and “A little” give the effort asked of an area. For the knees and the ankles, we started from published measures [9] [10], then rated the other exercises by likeness. For the hips and the wrists, the rating is our estimate. It counts the effort, not the pressure of kneeling on the floor.</p>
 <h3>Sets, repetitions and rest</h3><p>This is the intermediate setting. A beginner does one set less, with at least 2 sets. At the advanced level you do one more. In sessions of 10 and 20 minutes, the site limits the sets and the rest.</p>
 <table><tr><th>Goal<th>Sets<th>Repetitions<th>Rest</tr><tr><td>General fitness<td>2<td>10 to 15<td>1 min</tr><tr><td>Strength<td>3<td>4 to 8<td>2 min 30</tr><tr><td>Muscle<td>3<td>8 to 12<td>1 min 15</tr><tr><td>Endurance<td>2<td>15 to 25<td>45 s</tr><tr><td>Mobility<td>2<td>30 to 60 s<td>15 s</tr></table>
 <p>For strength, studies are mostly about heavy weights: 1 to 6 repetitions and 3 minutes of rest or more [1]. Weights at home are often lighter. The site makes up for it with harder versions. It also shortens the rest to fit the length you chose: if you lift heavy, rest for longer.</p>
@@ -145,4 +149,6 @@ export const SOURCES = [
   ["Warneke et al., stretching: international expert consensus, 2025", "https://doi.org/10.1016/j.jshs.2025.101067"],
   ["WHO (Bull et al.), guidelines on physical activity, 2020", "https://doi.org/10.1136/bjsports-2020-102955"],
   ["free-exercise-db, public domain", "https://github.com/yuhonas/free-exercise-db"],
+  ["Song et al., knee loading across 35 exercises, 2023", "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10315869/"],
+  ["Baxter et al., Achilles tendon loading across exercises, 2021", "https://pubmed.ncbi.nlm.nih.gov/32658037/"],
 ];

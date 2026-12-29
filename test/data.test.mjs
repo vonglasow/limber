@@ -5,6 +5,7 @@ import { EXERCISES as X, ITEMS, WARM } from "../site/exercises.js";
 import { POSES } from "../site/poses.js";
 import { draw, PALETTES } from "../site/figure.js";
 import { TEXT } from "../site/text.js";
+import { AREAS, JOINTS, areas } from "../site/areas.js";
 import { GOALS } from "../site/model.js";
 
 test("each exercise is complete in both languages", () => {
@@ -41,11 +42,24 @@ test("the offline copy holds every file of the site", () => {
 
 test("every script of the page is a valid module", async () => {
   const { execFileSync } = await import("node:child_process"), site = new URL("../site/", import.meta.url);
-  for (const f of ["app.js", "model.js", "exercises.js", "poses.js", "figure.js", "text.js"]) execFileSync(process.execPath, ["--input-type=module", "--check"], { input: readFileSync(new URL(f, site)) });
+  for (const f of ["app.js", "areas.js", "model.js", "exercises.js", "poses.js", "figure.js", "text.js"]) execFileSync(process.execPath, ["--input-type=module", "--check"], { input: readFileSync(new URL(f, site)) });
 });
 
 test("rings take the place of straps, in the words too", () => {
   const shared = X.list.filter(e => e.need.flat().includes("ss")); assert.ok(shared.length >= 10);
   for (const e of shared) { assert.ok(e.ring, e.id); for (const l of ["fr", "en"]) assert.ok(!/sangle|poignée|strap|handle/i.test(e.ring[l].name + e.ring[l].cues.join(" ")), e.id); }
   for (const l of ["fr", "en"]) assert.equal(new Set(X.list.map(e => (e.ring || e)[l].name)).size, X.list.length);
+});
+
+test("areas: every name in the lists exists, once, and every area has exercises", () => {
+  for (const [j, l] of Object.entries(JOINTS)) {
+    const names = l.join(" ").split(" "); assert.equal(new Set(names).size, names.length, `${j}: ${names.filter((x, i) => names.indexOf(x) !== i)}`);
+    for (const x of names) assert.ok(x[0] === "#" ? X.by[x.slice(1)] : X.list.some(e => e.pose === x), `${j}: ${x}`);
+  }
+  for (const a of AREAS) for (const l of ["fr", "en"]) assert.ok(TEXT[l].areas[a], a);
+  for (const a of AREAS) assert.ok(X.list.filter(e => areas(e)[a] && !e.need.length && e.level === 1).length >= 4, a);
+  for (const e of X.list) assert.ok(Object.values(areas(e)).includes(2), e.id);
+  const at = (id, a) => areas(X.by[id])[a] || 0;
+  assert.deepEqual([at("pistol", "knees"), at("squat", "knees"), at("vestsquat", "knees"), at("bridge", "knees")], [2, 1, 2, 0]);
+  assert.deepEqual([at("jumprope", "ankles"), at("calfraise", "ankles"), at("pushup", "wrists"), at("kneepush", "wrists"), at("plank", "wrists")], [2, 2, 2, 1, 0]);
 });
