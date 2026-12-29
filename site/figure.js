@@ -2,6 +2,7 @@
 // knees are computed from where the hands and the feet are.
 import { POSES } from "./poses.js";
 import { gear as gearOf } from "./model.js";
+import { onRings } from "./exercises.js";
 
 export const PALETTES = {
   night: { skin: "#f2b797", skin2: "#c98a7c", hair: "#2a1736", top: "#fff3e8", leg: "#2b2a63", leg2: "#1d1c48", shoe: "#ffffff", gear: "#241a3f", gear2: "#6b4a78", ground: "#2a173640" },
@@ -71,9 +72,14 @@ export function draw(ex, k, P, owned = []) {
   if (gear.tread) b += limb([20, gear.tread[0] ? 93 : 92], [98, gear.tread[0] ? 84 : 92], 2.6, 2.6, G) + line([98, 88], [94, 34], 3.4, G) + line([94, 40], [84, 42], 3.4, G);
   if (gear.rower) b += line([20, 84], [92, 88], 3.4, G) + line([24, 84], [24, 92], 3, G) + line([92, 88], [92, 92], 3, G) + dot([95, 76], 11, G) + line(H, [H[0], 85], 8, G) + line(WR, [92, 68], 1.6, G);
   if (gear.elliptic) b += dot([26, 78], 12, G2) + line([26, 78], FL, 3, G2) + line([26, 78], FR, 3, G) + line([90, 92], [84, 26], 3.4, G) + line([14, 92], [98, 92], 3.4, G) + line(WR, [88, 66], 2.4, G);
+  const rings = gear.ring || ex.need.some(any => any.includes("rg")) && (onRings(owned) || !ex.ring);
+  const hoop = q => `<circle cx="${f1(q[0])}" cy="${f1(q[1])}" r="4.6" fill="none" stroke="${G}" stroke-width="2"/>`;
+  if (rings && (gear.ring || gear.strap)) { b += hoop(WL); g += hoop(WR); }
+  if (rings && gear.strapfoot) g += hoop(FL) + (gear.strapfoot[2] ? "" : hoop(FR));
   const cord = (from, to, c = G) => line(from, to, 1.8, c);
   if (gear.anchor) { b += box(gear.anchor[0] - 1.5, -8, 3, 101, G2, 1); b += cord(gear.anchor, WL) + cord(gear.anchor, WR); }
-  if (gear.strap) { b += cord(gear.strap, WL) + cord(gear.strap, WR); g += line(WR, [WR[0], WR[1] + .1], 4.5, G); }
+  if (gear.strap) { b += cord(gear.strap, WL) + cord(gear.strap, WR); if (!rings) g += line(WR, [WR[0], WR[1] + .1], 4.5, G); }
+  if (gear.ring) b += cord([WL[0], -14], WL) + cord([WR[0], -14], WR);
   if (gear.strapfoot) b += cord(gear.strapfoot, FL) + (gear.strapfoot[2] ? "" : cord(gear.strapfoot, FR));
   if (gear.underfoot) b += cord(FL, WL) + cord(FR, WR);
   if (gear.barfoot) b += cord([62, -5], FR);

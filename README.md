@@ -6,6 +6,10 @@ You answer five questions: goals, level, days, equipment, exercises. The page
 gives you eight weeks of sessions, guides you through each one with an animated
 character and a timer, and adjusts the next ones to your answers.
 
+You can filter the exercises by area and by equipment to keep or remove many at
+once, mark favourites, move a session to another day, or add one session outside
+the programme.
+
 The page is static: no server, no account, no tracker, no request to another
 site. The programme and the log stay in the browser. The interface is in
 English and in French, and works offline after the first visit.

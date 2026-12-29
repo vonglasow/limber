@@ -142,6 +142,18 @@ th,td{text-align:left;padding:8px 8px 8px 0;border-bottom:1px solid var(--line);
 .tag{white-space:nowrap;flex:none}
 .ln .rd{width:44px;min-height:44px}
 .again{border-top:1px solid var(--line);margin-top:12px;padding-top:16px;display:grid;gap:10px;justify-items:start}
+.bulk{background:var(--pan);border-radius:18px;padding:14px 16px;display:grid;gap:10px}
+.bulk .sec{background:var(--card)}
+.ex.pickable{grid-template-columns:66px minmax(0,1fr) auto auto;gap:8px}
+.hb{background:none;padding:0;width:44px;font-size:24px;line-height:1}
+.hb[aria-pressed=true]{color:var(--ac)}
+.ch[role=group]{margin-top:6px}
+@media(max-width:760px){.ch[role=group]{flex-wrap:nowrap;overflow-x:auto;margin:6px -18px 0;padding:3px 18px;scrollbar-width:none}.ch[role=group] button{flex:none}.bulk{padding:12px}.bulk .sec{padding:8px 14px}}
+.fav{color:var(--ac)}
+.ch .sec[aria-pressed=true]{background:var(--soft);color:var(--ink)}
+.bal .rw{grid-template-columns:minmax(0,150px) minmax(0,1fr) 62px}
+.bal .rw i{background:var(--soft);overflow:hidden}
+.bal .rw u{display:block;height:100%;background:var(--ac)}
 .pill{min-height:44px;padding:6px 14px;margin-top:6px;font-weight:500;white-space:nowrap}
 .ex .pill{grid-column:2/-1;justify-self:start;margin:-6px 0 4px}
 .ln>button{flex:none}

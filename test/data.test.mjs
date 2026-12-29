@@ -43,3 +43,9 @@ test("every script of the page is a valid module", async () => {
   const { execFileSync } = await import("node:child_process"), site = new URL("../site/", import.meta.url);
   for (const f of ["app.js", "model.js", "exercises.js", "poses.js", "figure.js", "text.js"]) execFileSync(process.execPath, ["--input-type=module", "--check"], { input: readFileSync(new URL(f, site)) });
 });
+
+test("rings take the place of straps, in the words too", () => {
+  const shared = X.list.filter(e => e.need.flat().includes("ss")); assert.ok(shared.length >= 10);
+  for (const e of shared) { assert.ok(e.ring, e.id); for (const l of ["fr", "en"]) assert.ok(!/sangle|poignée|strap|handle/i.test(e.ring[l].name + e.ring[l].cues.join(" ")), e.id); }
+  for (const l of ["fr", "en"]) assert.equal(new Set(X.list.map(e => (e.ring || e)[l].name)).size, X.list.length);
+});

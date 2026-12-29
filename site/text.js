@@ -9,7 +9,14 @@ fr: {
   goals: { R: ["Remise en forme", "Bouger, retrouver du souffle"], F: ["Force", "Peu de répétitions, plus de repos"], M: ["Muscle", "Développer les muscles"], E: ["Endurance", "Tenir plus longtemps"], S: ["Mobilité", "Gagner en souplesse"] },
   levels: [["Débutant", "Je commence ou je reprends"], ["Intermédiaire", "Je m'entraîne de temps en temps"], ["Avancé", "Je m'entraîne chaque semaine"]],
   groups: { home: "Dans la maison", small: "Petit matériel", weights: "Poids", large: "Grand matériel" },
-  items: { ch: "Chaise", tb: "Table solide", st: "Marche ou escalier", tw: "Serviette", pk: "Sac à dos chargé", wb: "Bouteilles d'eau", mt: "Tapis", lb: "Élastique long", mn: "Mini-bandes", jr: "Corde à sauter", aw: "Roue abdominale", ph: "Poignées de pompes", ss: "Sangles de suspension", fr: "Rouleau de massage", bl: "Gros ballon", md: "Médecine-ball", sp: "Step", vs: "Gilet lesté", an: "Poids de chevilles", db: "Haltères", kb: "Kettlebell", bb: "Barre et disques", ez: "Barre EZ", bn: "Banc", pb: "Barre de traction", pr: "Barres parallèles", rk: "Rack", bk: "Vélo", tm: "Tapis de course", rw: "Rameur", el: "Elliptique" },
+  items: { ch: "Chaise", tb: "Table solide", st: "Marche ou escalier", tw: "Serviette", pk: "Sac à dos chargé", wb: "Bouteilles d'eau", mt: "Tapis", lb: "Élastique long", mn: "Mini-bandes", jr: "Corde à sauter", aw: "Roue abdominale", ph: "Poignées de pompes", ss: "Sangles de suspension", rg: "Anneaux de gymnastique", fr: "Rouleau de massage", bl: "Gros ballon", md: "Médecine-ball", sp: "Step", vs: "Gilet lesté", an: "Poids de chevilles", db: "Haltères", kb: "Kettlebell", bb: "Barre et disques", ez: "Barre EZ", bn: "Banc", pb: "Barre de traction", pr: "Barres parallèles", rk: "Rack", bk: "Vélo", tm: "Tapis de course", rw: "Rameur", el: "Elliptique" },
+  zones: { legs: "Jambes et fessiers", chest: "Poitrine", shoulders: "Épaules", back: "Dos", arms: "Bras", core: "Abdos", cardio: "Cardio", mobility: "Mobilité" },
+
+  zone: "Zone", bare: "Sans matériel", shown: n => `${n} exercice${s(n)} affiché${s(n)}`, keepThese: "Garder seulement ceux-ci", dropThese: "Retirer ceux-ci", backThese: "Remettre ceux-ci", keepAll: "Tout garder", dropAll: "Tout retirer", undo: "Annuler ce changement",
+  like: "J'aime", liked: "favori", free: "Séance du jour", freeText: "Une séance en plus, sur les zones de ton choix. Ton programme ne change pas.", pickZone: "Choisis au moins une zone.", short: "Ton matériel et ton niveau n'en permettent pas plus.", replacesPaused: "Elle remplacera ta séance en pause.", freePaused: "Séance du jour en pause", drop: "Abandonner", pausedLost: "Ta séance en pause sera perdue. Touche encore pour continuer.",
+
+  move: "Déplacer", moveTitle: d => `Déplacer la séance de ${d}`, moveText: "Pour cette semaine seulement.", todayWord: "aujourd'hui", swapDay: "les deux séances changent de place",
+  balance: "Équilibre de la semaine", balanceText: "Séries faites et prévues, selon le muscle principal.", forgotten: z => `Rien de prévu pour : ${z}.`, setZones: "Choisir mes exercices", nudge: "Ton suivi n'existe que dans ce navigateur. Exporte-le pour ne pas le perdre.", later: "Plus tard",
   nav: { today: "Aujourd'hui", prog: "Programme", stats: "Progrès", set: "Réglages" }, pages: "Pages",
   hello: "Ton programme de sport, chez toi.", helloText: "Avec ou sans matériel. Sans compte : tout reste dans ton navigateur.",
   how: [["Tu réponds à 5 questions", "Objectifs, niveau, jours, matériel, exercices. Une minute suffit."], ["Tu reçois 8 semaines de séances", "Tu peux changer chaque exercice."], ["Tu t'entraînes, le programme s'adapte", "Après chaque exercice, tu dis si c'était facile, bien ou dur."]],
@@ -18,16 +25,16 @@ fr: {
     ["Quel est ton niveau ?", "Il fixe la difficulté des exercices et le nombre de séries.", "Choisis un niveau.", "Niveau"],
     ["Quand veux-tu t'entraîner ?", "Si tu rates un jour, ta séance t'attend : tu ne perds rien.", "Choisis au moins un jour.", "Jours et durée"],
     ["Qu'est-ce que tu as chez toi ?", "Tu n'as rien ? Passe à la suite : le poids du corps suffit.", "", "Matériel"],
-    ["Décoche ce que tu ne veux pas faire", "Touche une image pour voir les consignes.", "Garde au moins un exercice.", "Exercices"]],
+    ["Choisis tes exercices", "Filtre, puis garde ou retire d'un coup ce qui est affiché. Touche ♡ pour voir un exercice plus souvent.", "Garde au moins un exercice.", "Exercices"]],
   step: n => `Question ${n} sur 5`, editing: "Modifier ton programme", length: "Durée d'une séance", back: "Retour", next: "Continuer", cancel: "Annuler", save: "Enregistrer",
-  kept: (a, b) => `${a} exercice${s(a)} gardé${s(a)} sur ${b}`, none: "Aucun, poids du corps", all: "Tous", search: "Chercher un exercice", nothing: "Aucun exercice ici avec ton matériel et ton niveau.", checkAll: "Tout cocher", uncheckAll: "Tout décocher",
+  kept: (a, b) => `${a} exercice${s(a)} gardé${s(a)} sur ${b}`, none: "Aucun, poids du corps", all: "Tous", search: "Chercher un exercice", nothing: "Aucun exercice ici avec ton matériel et ton niveau.",
   ready: "Ton programme est prêt", readyText: n => `8 semaines, ${n} séance${s(n)} par semaine. Voici ta première semaine. Touche ··· pour changer un exercice.`, keep: "Garder ce programme", redo: "Revoir mes réponses",
   about: (n, m) => `${n} exercice${s(n)}, environ ${m} min`, min: "min", reps: "rép.", sec: "s", each: "de chaque côté",
   week: w => `Semaine ${w} sur 8`, weekShort: w => `S${w}`, weekWord: "Semaine", count: (a, b) => `${a} séance${s(a)} sur ${b}`,
   rest: "repos", planned: "séance prévue", doneDay: "séance faite", isToday: "C'est aujourd'hui.", anyDay: "Tu peux la faire dès maintenant.", wasDone: m => `Séance faite : ${m} min. Bravo.`,
   start: "Commencer", resume: "Reprendre", seeNext: "Voir la prochaine", didList: "Ce que tu as fait", list: "Au programme",
   options: n => `Options pour ${n}`, swap: "Changer", see: "Voir les consignes", remove: "Retirer de cette séance", never: "Ne plus proposer", add: "Ajouter un exercice", reset: "Revenir à la séance proposée",
-  neverDone: n => `${n} : retiré de toutes tes séances. Tu peux le remettre dans Programme.`, lastOne: "Garde au moins un exercice.", neverPaused: "Finis ou recommence d'abord la séance en pause.",
+  neverDone: n => `${n} : retiré de toutes tes séances. Tu peux le remettre dans Programme.`, lastOne: "Garde au moins un exercice.",
   missing: l => `Tu n'as gardé aucun exercice pour : ${l}. D'autres mouvements les remplacent.`,
   pick: "Choisis un exercice", pickSwap: n => `Remplacer ${n}`, close: "Fermer", choose: "Choisir",
   finished: "8 semaines terminées", finishedText: "Le niveau que tu as atteint sert de départ à la suite. Une partie des exercices change.", again: "Commencer 8 nouvelles semaines",
@@ -49,6 +56,7 @@ fr: {
   change1: (c, name) => c.k === "up" ? `Variante plus dure : ${name}` : c.k === "down" ? `Variante plus facile : ${name}` : `${c.v > 0 ? "+" : "−"} ${String(Math.abs(c.v)).replace(".", ",")} ${c.k === "kg" ? "kg" : c.k === "time" ? "secondes" : "répétition" + s(Math.abs(c.v))}`,
   cantSave: "Ton navigateur refuse d'enregistrer. Exporte ton suivi avant de fermer la page.", printed: "Limber : programme de 8 semaines",
   rules: `<h3>Les séances</h3><p>Chaque séance commence par 3 minutes d'échauffement. Le programme alterne ensuite tes objectifs, un exercice après l'autre. Pour chacun, il prend un mouvement différent : jambes, poussée, tirage, tronc, cardio ou mobilité. Les exercices qui font travailler le plus de muscles passent d'abord [1]. Il s'arrête quand la durée choisie est atteinte.</p>
+<p>Un exercice aimé passe devant les autres. Ce choix est le nôtre.</p>
 <h3>Séries, répétitions et repos</h3><p>Voici le réglage intermédiaire. Un débutant fait une série de moins, avec 2 séries au minimum. En niveau avancé, on en fait une de plus. Dans les séances de 10 et 20 minutes, le site limite les séries et le repos.</p>
 <table><tr><th>Objectif<th>Séries<th>Répétitions<th>Repos</tr><tr><td>Remise en forme<td>2<td>10 à 15<td>1 min</tr><tr><td>Force<td>3<td>4 à 8<td>2 min 30</tr><tr><td>Muscle<td>3<td>8 à 12<td>1 min 15</tr><tr><td>Endurance<td>2<td>15 à 25<td>45 s</tr><tr><td>Mobilité<td>2<td>30 à 60 s<td>15 s</tr></table>
 <p>Pour la force, les études portent surtout sur des charges lourdes : 1 à 6 répétitions et 3 minutes de repos ou plus [1]. À la maison, les charges sont souvent plus légères. Le site compense avec des variantes plus dures. Il raccourcit aussi le repos pour tenir dans ta durée : si tu soulèves lourd, repose-toi plus longtemps.</p>
@@ -68,7 +76,14 @@ en: {
   goals: { R: ["General fitness", "Move more, get your breath back"], F: ["Strength", "Few repetitions, more rest"], M: ["Muscle", "Build muscle"], E: ["Endurance", "Keep going for longer"], S: ["Mobility", "Become more flexible"] },
   levels: [["Beginner", "I am starting or coming back"], ["Intermediate", "I train from time to time"], ["Advanced", "I train every week"]],
   groups: { home: "Around the house", small: "Small equipment", weights: "Weights", large: "Large equipment" },
-  items: { ch: "Chair", tb: "Solid table", st: "Step or stairs", tw: "Towel", pk: "Loaded backpack", wb: "Water bottles", mt: "Mat", lb: "Long band", mn: "Mini-bands", jr: "Jump rope", aw: "Ab wheel", ph: "Push-up handles", ss: "Suspension straps", fr: "Foam roller", bl: "Stability ball", md: "Medicine ball", sp: "Aerobic step", vs: "Weighted vest", an: "Ankle weights", db: "Dumbbells", kb: "Kettlebell", bb: "Barbell and plates", ez: "EZ bar", bn: "Bench", pb: "Pull-up bar", pr: "Parallel bars", rk: "Rack", bk: "Bike", tm: "Treadmill", rw: "Rowing machine", el: "Elliptical" },
+  items: { ch: "Chair", tb: "Solid table", st: "Step or stairs", tw: "Towel", pk: "Loaded backpack", wb: "Water bottles", mt: "Mat", lb: "Long band", mn: "Mini-bands", jr: "Jump rope", aw: "Ab wheel", ph: "Push-up handles", ss: "Suspension straps", rg: "Gymnastic rings", fr: "Foam roller", bl: "Stability ball", md: "Medicine ball", sp: "Aerobic step", vs: "Weighted vest", an: "Ankle weights", db: "Dumbbells", kb: "Kettlebell", bb: "Barbell and plates", ez: "EZ bar", bn: "Bench", pb: "Pull-up bar", pr: "Parallel bars", rk: "Rack", bk: "Bike", tm: "Treadmill", rw: "Rowing machine", el: "Elliptical" },
+  zones: { legs: "Legs and glutes", chest: "Chest", shoulders: "Shoulders", back: "Back", arms: "Arms", core: "Abs", cardio: "Cardio", mobility: "Mobility" },
+
+  zone: "Area", bare: "No equipment", shown: n => `${n} exercise${s(n)} shown`, keepThese: "Keep only these", dropThese: "Remove these", backThese: "Put these back", keepAll: "Keep all", dropAll: "Remove all", undo: "Undo this change",
+  like: "I like it", liked: "favourite", free: "Session of the day", freeText: "One more session, on the areas you choose. Your programme does not change.", pickZone: "Choose at least one area.", short: "Your equipment and your level do not allow more.", replacesPaused: "It will replace your paused session.", freePaused: "Session of the day, paused", drop: "Abandon", pausedLost: "Your paused session will be lost. Touch again to continue.",
+
+  move: "Move", moveTitle: d => `Move the ${d[0].toUpperCase() + d.slice(1)} session`, moveText: "For this week only.", todayWord: "today", swapDay: "the two sessions change places",
+  balance: "Balance of the week", balanceText: "Sets done and planned, by main muscle.", forgotten: z => `Nothing planned for: ${z}.`, setZones: "Choose my exercises", nudge: "Your log exists only in this browser. Export it so that you do not lose it.", later: "Later",
   nav: { today: "Today", prog: "Programme", stats: "Progress", set: "Settings" }, pages: "Pages",
   hello: "Your training programme, at home.", helloText: "With or without equipment. No account: everything stays in your browser.",
   how: [["You answer 5 questions", "Goals, level, days, equipment, exercises. It takes a minute."], ["You get 8 weeks of sessions", "You can change every exercise."], ["You train, the programme adapts", "After each exercise, you say if it was easy, right or hard."]],
@@ -77,16 +92,16 @@ en: {
     ["What is your level?", "It sets how hard the exercises are and how many sets you do.", "Choose a level.", "Level"],
     ["When do you want to train?", "If you miss a day, your session waits for you. You lose nothing.", "Choose at least one day.", "Days and length"],
     ["What do you have at home?", "Nothing? Go on: your body weight is enough.", "", "Equipment"],
-    ["Uncheck what you do not want to do", "Tap a picture to see the instructions.", "Keep at least one exercise.", "Exercises"]],
+    ["Choose your exercises", "Filter, then keep or remove all that is shown. Touch ♡ to see an exercise more often.", "Keep at least one exercise.", "Exercises"]],
   step: n => `Question ${n} of 5`, editing: "Edit your programme", length: "Length of a session", back: "Back", next: "Continue", cancel: "Cancel", save: "Save",
-  kept: (a, b) => `${a} of ${b} exercises kept`, none: "None, body weight", all: "All", search: "Search for an exercise", nothing: "No exercise here for your equipment and your level.", checkAll: "Check all", uncheckAll: "Uncheck all",
+  kept: (a, b) => `${a} of ${b} exercises kept`, none: "None, body weight", all: "All", search: "Search for an exercise", nothing: "No exercise here for your equipment and your level.",
   ready: "Your programme is ready", readyText: n => `8 weeks, ${n} session${s(n)} a week. Here is your first week. Tap ··· to change an exercise.`, keep: "Keep this programme", redo: "Change my answers",
   about: (n, m) => `${n} exercise${s(n)}, about ${m} min`, min: "min", reps: "reps", sec: "s", each: "each side",
   week: w => `Week ${w} of 8`, weekShort: w => `W${w}`, weekWord: "Week", count: (a, b) => `${a} of ${b} session${s(b)}`,
   rest: "rest", planned: "session planned", doneDay: "session done", isToday: "It is today.", anyDay: "You can do it now.", wasDone: m => `Session done: ${m} min. Well done.`,
   start: "Start", resume: "Resume", seeNext: "See the next one", didList: "What you did", list: "In this session",
   options: n => `Options for ${n}`, swap: "Change", see: "See the instructions", remove: "Remove from this session", never: "Never suggest again", add: "Add an exercise", reset: "Go back to the suggested session",
-  neverDone: n => `${n}: removed from all your sessions. You can bring it back in Programme.`, lastOne: "Keep at least one exercise.", neverPaused: "Finish or restart the paused session first.",
+  neverDone: n => `${n}: removed from all your sessions. You can bring it back in Programme.`, lastOne: "Keep at least one exercise.",
   missing: l => `You kept no exercise for: ${l}. Other movements take their place.`,
   pick: "Choose an exercise", pickSwap: n => `Replace ${n}`, close: "Close", choose: "Choose",
   finished: "8 weeks done", finishedText: "The level you reached is the starting point of what comes next. Some of the exercises change.", again: "Start 8 more weeks",
@@ -108,6 +123,7 @@ en: {
   change1: (c, name) => c.k === "up" ? `Harder version: ${name}` : c.k === "down" ? `Easier version: ${name}` : `${c.v > 0 ? "+" : "−"} ${Math.abs(c.v)} ${c.k === "kg" ? "kg" : c.k === "time" ? "seconds" : "repetition" + s(Math.abs(c.v))}`,
   cantSave: "Your browser refuses to save. Export your log before you close the page.", printed: "Limber: 8-week programme",
   rules: `<h3>The sessions</h3><p>Every session starts with a 3-minute warm-up. The programme then alternates your goals, one exercise after the other. For each one it takes a different movement: legs, push, pull, core, cardio or mobility. The exercises that work the most muscles come first [1]. It stops when it reaches the length you chose.</p>
+<p>An exercise you like goes before the others. This choice is ours.</p>
 <h3>Sets, repetitions and rest</h3><p>This is the intermediate setting. A beginner does one set less, with at least 2 sets. At the advanced level you do one more. In sessions of 10 and 20 minutes, the site limits the sets and the rest.</p>
 <table><tr><th>Goal<th>Sets<th>Repetitions<th>Rest</tr><tr><td>General fitness<td>2<td>10 to 15<td>1 min</tr><tr><td>Strength<td>3<td>4 to 8<td>2 min 30</tr><tr><td>Muscle<td>3<td>8 to 12<td>1 min 15</tr><tr><td>Endurance<td>2<td>15 to 25<td>45 s</tr><tr><td>Mobility<td>2<td>30 to 60 s<td>15 s</tr></table>
 <p>For strength, studies are mostly about heavy weights: 1 to 6 repetitions and 3 minutes of rest or more [1]. Weights at home are often lighter. The site makes up for it with harder versions. It also shortens the rest to fit the length you chose: if you lift heavy, rest for longer.</p>

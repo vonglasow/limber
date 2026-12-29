@@ -232,3 +232,8 @@ export const POSES = {
   // stretches between the chair and the floor
   chairham: side([[42, 62, 0, 58, 58, 58, 58, 60, 89, 78, 86], [42, 62, 40, 76, 68, 76, 68, 60, 89, 78, 86]], "chair:26,68"),
 };
+
+// The same moves on rings: a cord above each hand takes the place of the bar.
+for (const [ring, pose] of Object.entries({ ringhang: "hang", ringscap: "scapula", ringpull: "pullup", ringknee: "hangknee", ringleg: "hangleg", ringsupport: "support", ringdip: "bardip", ringlsit: "lsit" })) POSES[ring] = { ...POSES[pose], set: "ring" };
+POSES.ringface = side([[50, 57, -32, 62, 22, 62, 22, 70, 89, 72, 89], [57, 54, -20, 58, 15, 58, 15, 70, 89, 72, 89]], "strap:106,-10");
+POSES.ringtri = side([[50, 63, 48, 96, 34, 96, 34, 22, 88, 22, 88], [54, 67, 55, 91, 38, 91, 38, 22, 88, 22, 88]], "strap:96,-10");

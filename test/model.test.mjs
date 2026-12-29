@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { EXERCISES as X, ITEMS, EQUIPMENT, WARM } from "../site/exercises.js";
-import { GOALS, TIMES, WEEKS, RULES, blank, plan, dose, done, week, nextDay, record, answer, change, CHANGE, again, clean, kept, usable } from "../site/model.js";
+import { GOALS, TIMES, WEEKS, RULES, blank, plan, dose, done, week, nextDay, record, answer, change, CHANGE, again, clean, kept, usable, ZONES, zoneOf, single, balance, calendar, move } from "../site/model.js";
 
 const make = o => ({ ...blank(), ok: true, g: ["R"], l: 1, d: [0, 2, 4], t: 30, ...o });
 const log = (S, w, d) => record(S, { c: S.c, w, d, at: "2026-01-05", min: 30, r: [{ id: "squat", u: "r", reps: [10, 10], kg: null, ch: null }] });
@@ -157,4 +157,46 @@ test("a new programme can start before the eight weeks end, and keeps the log an
   S.kg.goblet = 12; S.add[0] = ["cobra"]; const r = dose(S, X.by.squat, "R", 3).r, n = S.log.length;
   again(S); assert.equal(week(S), 1); assert.equal(S.log.length, n); assert.equal(S.kg.goblet, 12); assert.deepEqual(S.add, {});
   assert.equal(dose(S, X.by.squat, "R", 1).r, r);
+});
+
+const lists = S => plan(S, 1, X).days.flatMap(d => d.list.map(o => X.by[o.id]));
+test("every exercise belongs to one zone", () => { for (const e of X.list) assert.ok(ZONES.includes(zoneOf(e)), e.id); });
+
+test("a favourite comes more often, and never twice in a session", () => {
+  const S = make({ l: 2, d: [0, 1, 2, 3], t: 45 }), rare = X.list.filter(e => kept(S, X).includes(e) && e.goals.includes("R") && !lists(S).includes(e)).slice(0, 8);
+  for (const e of rare) assert.ok(lists({ ...S, fav: [e.id] }).filter(x => x === e).length >= 1, e.id);
+  // Liking an exercise keeps it in its session. The length can still push one out, rarely.
+  let n = 0, lost = 0;
+  for (const g of [["R"], ["F", "M"], ["E"], ["S"]]) for (const l of [1, 2, 3]) { const P = make({ l, g, t: 45 }); plan(P, 1, X).days.forEach((s, i) => s.list.forEach(o => { n++; if (!plan({ ...P, fav: [o.id] }, 1, X).days[i].list.some(x => x.id === o.id)) lost++; })); }
+  assert.ok(lost <= n / 100, `${lost} of ${n}`);
+});
+
+test("a session of the day changes nothing in the programme", () => {
+  const S = make({ l: 2 }), before = structuredClone(S);
+  for (const z of ZONES) for (const t of TIMES) { const s = single(S, [z], t, 1, X); assert.ok(s.list.length && s.min <= t * 1.35 + 2, `${z} ${t}`); if (["legs", "core", "cardio", "mobility"].includes(z)) assert.ok(s.list.every(o => zoneOf(X.by[o.id]) === z), z); if (t === 30) assert.ok(s.min >= 18, `${z}: ${s.min} min`); }
+  assert.deepEqual(S, before); assert.equal(single(S, [], 30, 1, X), null);
+  const list = plan(S, 1, X); record(S, { c: 1, w: 1, d: 0, free: true, at: "2026-01-05", min: 9, r: [] });
+  assert.equal(done(S, 1, 0), undefined); assert.equal(week(S), 1); assert.deepEqual(plan(S, 1, X), list);
+});
+
+test("a session moves to another day, and two sessions change places", () => {
+  const S = make({}); assert.deepEqual(calendar(S, 1), { 0: 0, 2: 2, 4: 4 });
+  assert.ok(move(S, 1, 0, 1)); assert.deepEqual(calendar(S, 1), { 0: 1, 2: 2, 4: 4 });
+  assert.ok(move(S, 1, 0, 4)); assert.deepEqual(calendar(S, 1), { 0: 4, 2: 2, 4: 1 }); assert.equal(nextDay(S, 1), 4);
+  assert.deepEqual(calendar(S, 2), { 0: 0, 2: 2, 4: 4 });
+  log(S, 1, 2); assert.equal(move(S, 1, 0, 2), false); assert.equal(move(S, 1, 2, 6), false);
+  const T = clean(JSON.parse(JSON.stringify(S)), X, ITEMS); assert.deepEqual(T.mv, S.mv);
+  T.d = [0, 1, 2, 3, 4, 5, 6]; assert.equal(new Set(Object.values(calendar(T, 1))).size, 7);
+});
+
+test("the balance counts sets once, done or planned", () => {
+  const S = make({}), all = () => Object.values(balance(S, 1, X)).reduce((a, x) => a + x.all, 0), n = plan(S, 1, X).days.map(d => d.list.reduce((a, o) => a + o.n, 0));
+  assert.equal(all(), n[0] + n[1] + n[2]); log(S, 1, 0); assert.equal(all(), 2 + n[1] + n[2]); assert.equal(balance(S, 1, X).legs.done, 2);
+});
+
+test("new settings read from a file are checked, and old zones become unticked exercises", () => {
+  const S = clean({ ...make({}), fav: ["squat", "no"], mv: { "1-0": 3, "9-0": 1, "1-1": 8 }, backup: "<b>", log: [{ c: 1, w: 1, d: 0, on: 9, free: "yes", at: "2026-01-01", min: 1, r: [] }] }, X, ITEMS);
+  assert.deepEqual([S.fav, S.mv, S.backup, S.log[0].on, S.log[0].free, S.off], [["squat"], { "1-0": 3 }, "", undefined, undefined, []]);
+  const old = clean({ ...make({}), zone: { shoulders: 0, legs: 2, moon: 0 }, hurt: { back: "2027-01-01" } }, X, ITEMS);
+  assert.deepEqual(old.off, X.list.filter(e => zoneOf(e) === "shoulders").map(e => e.id)); assert.ok(!("zone" in old) && !("hurt" in old));
 });

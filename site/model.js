@@ -25,11 +25,18 @@ const hash = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.c
 
 export const blank = () => ({
   v: 1, ok: false, g: [], l: 0, d: [], t: 30, q: [], off: [], sw: {}, del: {}, add: {},
+  fav: [], mv: {}, backup: "",
   adj: {}, kg: {}, up: {}, log: [], c: 1, seed: "a", cur: null, theme: "auto", lang: "", sound: true,
 });
 
 export const usable = (S, e) => e.need.every(any => any.some(x => S.q.includes(x)));
 export const possible = (S, X) => X.list.filter(e => usable(S, e) && e.level <= (S.l || 1));
+
+// The parts of a training. A body zone is the list of its muscles.
+const BODY = { legs: "qghca", chest: "p", shoulders: "d", back: "bl", arms: "rif", core: "oxj" };
+export const ZONES = [...Object.keys(BODY), "cardio", "mobility"];
+export const zoneOf = e => e.move === "cardio" || e.move === "mobility" ? e.move : ZONES.find(z => BODY[z]?.includes(e.muscles[0]));
+const works = (e, z) => zoneOf(e) === z || [...BODY[z] || ""].some(m => e.muscles.includes(m));
 export const kept = (S, X) => possible(S, X).filter(e => !S.off.includes(e.id));
 
 const range = (e, g) => {
@@ -83,21 +90,31 @@ export function session(S, w, L, X) {
   return { list, setup, min: Math.round((WARMUP + setup + list.reduce((a, o) => a + seconds(X.by[o.id], o), 0)) / 60) };
 }
 
-// Every session of one week. Same answers, same result.
-export function plan(S, w, X) {
-  const pool = kept(S, X), next = {}, seen = {}, missing = new Set();
+// Every session of one week. Same answers, same result. With zones, only those are worked.
+export function plan(S, w, X, zones = []) {
+  const all = kept(S, X), only = zones.length > 0, next = {}, seen = {}, missing = new Set();
+  const pool = only ? all.filter(e => zones.includes(zoneOf(e))) : all;
+  // Some zones have few exercises: those where the zone helps complete the session.
+  const wide = only ? all.filter(e => zones.some(z => works(e, z))) : pool;
+  let spin = 0;
   const days = S.d.map((d, i) => {
     const picks = [], used = new Set(), worked = new Set();
-    let left = S.t * 60 - WARMUP, last = "", filled = 0, failed = 0;
-    for (let j = 0; j < 30 && used.size < pool.length && S.g.length; j++) {
+    let left = S.t * 60 - WARMUP, last = "", filled = 0, failed = 0, spare = null;
+    for (let j = 0; j < 30 && wide.some(e => !used.has(e.id)) && S.g.length; j++) {
       const g = S.g[(i + j) % S.g.length], { moves } = RULES[g];
       const turn = () => moves[(next[g] = (next[g] ?? -1) + 1) % moves.length];
-      let move = turn();
-      if (move === last && move !== "mobility") move = turn();
-      if (!pool.some(e => e.move === move)) missing.add(move);
-      let c = pool.filter(e => e.move === move && !used.has(e.id));
+      let c = [];
+      for (let k = 0; k < zones.length && !c.length; k++) { const z = zones[spin++ % zones.length]; c = pool.filter(e => zoneOf(e) === z && !used.has(e.id)); }
+      if (!c.length && only) c = wide.filter(e => !used.has(e.id));
+      if (!c.length) {
+        let move = turn();
+        if (move === last && move !== "mobility") move = turn();
+        if (!pool.some(e => e.move === move)) missing.add(move);
+        c = pool.filter(e => e.move === move && !used.has(e.id));
+      }
       if (!c.length) c = pool.filter(e => !used.has(e.id));
-      const score = e => (seen[e.id] || 0) * 100 - (e.goals.includes(g) ? 30 : 0) - (e.main ? 14 : 0)
+      const liked = e => S.fav.includes(e.id);
+      const score = e => (seen[e.id] || 0) * (liked(e) ? 10 : 100) - (liked(e) ? 70 : 0) - (e.goals.includes(g) ? 30 : 0) - (e.main ? 14 : 0)
         - ("FM".includes(g) && e.kg && !e.vest ? 12 : 0) - e.level * 5 + (worked.has(e.move + e.muscles[0]) ? 16 : 0) + hash(S.seed + S.c + e.id) * 12;
       const scored = c.map(e => [score(e), e]).sort((a, b) => a[0] - b[0]);
       const key = `${d}-${j}`;
@@ -122,32 +139,72 @@ export function plan(S, w, X) {
       const chosen = X.by[S.sw[key]];
       if (chosen && usable(S, chosen) && !S.off.includes(chosen.id) && !used.has(chosen.id)) { used.add(e.id); e = chosen; }
       used.add(e.id); seen[e.id] = (seen[e.id] || 0) + 1; worked.add(e.move + e.muscles[0]);
-      left -= time; last = move;
-      if (!S.del[key]) picks.push({ id: e.id, g, key, ...(max && { max }) });
+      left -= time; last = e.move;
+      const pick = { id: e.id, g, key, ...(max && { max }) };
+      spare ??= pick;
+      if (!S.del[key]) picks.push(pick);
     }
+    // What was removed by hand must not empty a session that has changed since.
+    if (!picks.length && spare) picks.push(spare);
     picks.sort((a, b) => ORDER[X.by[a.id].move] - ORDER[X.by[b.id].move]);
     (S.add[d] || []).forEach(id => {
-      if (X.by[id] && usable(S, X.by[id]) && !picks.some(p => p.id === id)) picks.push({ id, g: S.g[0], key: `+${d}-${id}` });
+      if (X.by[id] && usable(S, X.by[id]) && !S.off.includes(id) && !picks.some(p => p.id === id)) picks.push({ id, g: S.g[0], key: `+${d}-${id}` });
     });
     return { d, ...session(S, w, picks, X) };
   });
   return { days, missing: [...missing] };
 }
 
-export const done = (S, w, d) => S.log.find(x => x.c === S.c && x.w === w && x.d === d);
+// One session outside the programme, for some zones only.
+export function single(S, zones, t, w, X) {
+  const one = { ...S, t, d: [0], sw: {}, del: {}, add: {}, seed: S.seed + S.log.length };
+  return kept(S, X).some(e => zones.includes(zoneOf(e))) ? plan(one, w, X, zones).days[0] : null;
+}
+
+// Sets of a week by zone, counted on the main muscle: done, and still planned.
+export function balance(S, w, X) {
+  const out = Object.fromEntries(ZONES.map(z => [z, { done: 0, all: 0 }]));
+  const count = (id, n, was) => { const o = out[zoneOf(X.by[id])]; o.all += n; if (was) o.done += n; };
+  S.log.filter(x => x.c === S.c && x.w === w).forEach(x => x.r.forEach(r => count(r.id, r.reps.length, true)));
+  if (w >= week(S)) plan(S, w, X).days.forEach(s => { if (!done(S, w, s.d)) s.list.forEach(o => count(o.id, o.n)); });
+  return out;
+}
+
+// A session keeps the name of its day in the programme. This gives the day it is
+// done on: { programme day: real day }, one session a day at most.
+export function calendar(S, w) {
+  const out = {}, free = x => !Object.values(out).includes(x);
+  const put = (d, x) => { while (!free(x)) x = (x + 1) % 7; out[d] = x; };
+  S.d.forEach(d => { const x = done(S, w, d); if (x) put(d, x.on ?? d); });
+  S.d.forEach(d => { if (!(d in out)) put(d, S.mv[`${w}-${d}`] ?? d); });
+  return out;
+}
+// Moves a session to another day. If that day has one to do, the two change places.
+export function move(S, w, d, to) {
+  const cal = calendar(S, w), other = S.d.find(x => x !== d && cal[x] === to);
+  if (done(S, w, d) || other !== undefined && done(S, w, other)) return false;
+  // Every day is written down, or one move could push another session.
+  if (other !== undefined) cal[other] = cal[d];
+  cal[d] = to;
+  for (const x of S.d) if (!done(S, w, x)) S.mv[`${w}-${x}`] = cal[x];
+  return true;
+}
+
+// A session outside the programme never counts as one of its days.
+export const done = (S, w, d) => S.log.find(x => !x.free && x.c === S.c && x.w === w && x.d === d);
 // The week moves on only when all its sessions are done. It starts from the last
 // week logged, so a day added later does not send anyone back to week 1.
 export const week = S => {
-  const w = Math.max(1, ...S.log.filter(x => x.c === S.c).map(x => x.w));
+  const w = Math.max(1, ...S.log.filter(x => x.c === S.c && !x.free).map(x => x.w));
   return S.log.some(x => x.c === S.c && x.w === w && x.end) || S.d.every(d => done(S, w, d)) ? w + 1 : w;
 };
 // Logs a session, and marks the one that ends its week: the week stays closed,
 // even if a day is added afterwards.
 export function record(S, x) {
   S.log.push(x);
-  if (S.d.every(d => done(S, x.w, d))) x.end = true;
+  if (!x.free && S.d.every(d => done(S, x.w, d))) x.end = true;
 }
-export const nextDay = (S, w) => S.d.find(d => !done(S, w, d));
+export const nextDay = (S, w) => { const cal = calendar(S, w); return S.d.filter(d => !done(S, w, d)).sort((a, b) => cal[a] - cal[b])[0]; };
 
 // The weight one notch up or down. A weighted vest goes from 1 to 20 kg, by whole kilos.
 export const VEST = [1, 20];
@@ -185,7 +242,7 @@ export function answer(S, e, o, w, v, X) {
 export function again(S) {
   const reached = weekly(Math.min(week(S), WEEKS));
   for (const id of new Set(S.log.filter(x => x.c === S.c).flatMap(x => x.r.map(r => r.id)))) S.adj[id] = (S.adj[id] || 0) + reached;
-  S.c++; S.sw = {}; S.del = {}; S.add = {}; S.cur = null;
+  S.c++; S.sw = {}; S.del = {}; S.add = {}; S.mv = {}; S.cur = null;
 }
 
 // Anything read from storage or from a file goes through here first.
@@ -207,20 +264,25 @@ export function clean(raw, X, equipment) {
   S.add = map(raw.add, k => /^[0-6]$/.test(k), x => list(x, known));
   S.adj = map(raw.adj, known, x => int(x, -30, 30, 0)); S.kg = map(raw.kg, known, x => num(x, 0, 999, 0));
   for (const id of Object.keys(S.kg)) if (X.by[id].vest) S.kg[id] = clamp(Math.round(S.kg[id]), ...VEST);
+  const date = x => typeof x === "string" && /^\d{4}-\d\d-\d\d$/.test(x) && !Number.isNaN(Date.parse(x));
+  // A first version had a setting for each zone: what it left out becomes unticked.
+  for (const [z, v] of Object.entries(raw.zone && typeof raw.zone === "object" ? raw.zone : {})) if (v === 0 && ZONES.includes(z)) S.off = [...new Set([...S.off, ...X.list.filter(e => zoneOf(e) === z || raw.strict === true && works(e, z)).map(e => e.id)])];
+  S.fav = list(raw.fav, known); S.backup = date(raw.backup) ? raw.backup : "";
+  S.mv = map(raw.mv, k => /^[1-8]-[0-6]$/.test(k), x => day(x) ? x : undefined);
   S.up = map(raw.up, known, x => known(x) ? x : undefined);
   S.c = int(raw.c, 1, 999, 1); S.seed = /^[a-z0-9]{1,12}$/.test(raw.seed) ? raw.seed : "a";
   S.theme = ["auto", "light", "night"].includes(raw.theme) ? raw.theme : "auto";
   S.lang = ["fr", "en"].includes(raw.lang) ? raw.lang : ""; S.sound = raw.sound !== false;
   S.log = (Array.isArray(raw.log) ? raw.log : []).slice(-5000).map(x => x && day(x.d) && /^\d{4}-\d\d-\d\d$/.test(x.at) ? {
-    c: int(x.c, 1, 999, 1), w: int(x.w, 1, WEEKS, 1), d: x.d, at: x.at, min: int(x.min, 0, 600, 0), ...(x.end === true && { end: true }), r: (Array.isArray(x.r) ? x.r : []).slice(0, 60).map(result).filter(Boolean),
+    c: int(x.c, 1, 999, 1), w: int(x.w, 1, WEEKS, 1), d: x.d, at: x.at, min: int(x.min, 0, 600, 0), ...(x.end === true && { end: true }), ...(x.free === true && { free: true }), ...(day(x.on) && { on: x.on }), r: (Array.isArray(x.r) ? x.r : []).slice(0, 60).map(result).filter(Boolean),
   } : null).filter(Boolean);
   S.ok = !!(raw.ok && S.g.length && S.l && S.d.length && kept(S, X).length);
   const c = raw.cur;
-  if (S.ok && c && S.d.includes(c.d) && Array.isArray(c.L) && ["warm", "set", "rest", "feel"].includes(c.p)) {
+  if (S.ok && c && (S.d.includes(c.d) || c.free === true && day(c.d)) && Array.isArray(c.L) && ["warm", "set", "rest", "feel"].includes(c.p)) {
     const L = c.L.slice(0, 60).map(o => o && known(o.id) && GOALS.includes(o.g) ? { id: o.id, g: o.g, key: String(o.key).slice(0, 60), n: int(o.n, 1, 20, 2), r: int(o.r, 1, 9999, 10), u: o.u === "s" ? "s" : "r", rest: int(o.rest, 0, 600, 60) } : null);
     if (L.length && L.every(Boolean)) {
       const x = int(c.x, 0, L.length - 1, 0), s = int(c.s, 0, L[x].n, 0);
-      S.cur = { w: int(c.w, 1, WEEKS, 1), d: c.d, L, x, s, n: int(c.n, 1, 9999, L[x].r), p: c.p === "set" && s >= L[x].n ? "feel" : c.p,
+      S.cur = { w: int(c.w, 1, WEEKS, 1), d: c.d, ...(c.free === true && { free: true }), L, x, s, n: int(c.n, 1, 9999, L[x].r), p: c.p === "set" && s >= L[x].n ? "feel" : c.p,
         ms: int(c.ms, 0, 36e6, 0), r: (Array.isArray(c.r) ? c.r : []).slice(0, 60).map(result) };
     }
   }

@@ -7,7 +7,7 @@
 //   cues       "=id" takes the cues of another exercise
 export const EQUIPMENT = {
   home: ["ch", "tb", "st", "tw", "pk", "wb"],
-  small: ["mt", "lb", "mn", "jr", "aw", "ph", "ss", "fr", "bl", "md", "sp", "vs", "an"],
+  small: ["mt", "lb", "mn", "jr", "aw", "ph", "ss", "rg", "fr", "bl", "md", "sp", "vs", "an"],
   weights: ["db", "kb", "bb", "ez"],
   large: ["bn", "pb", "pr", "rk", "bk", "tm", "rw", "el"],
 };
@@ -91,9 +91,9 @@ ballsquat|1|RE|bl|qg|ballsquat|ballback||Squat avec ballon au mur|Cale le ballon
 ballcurl|2|MF|bl|hg|ballcurl|ballfoot|*|Flexion des jambes sur ballon|Allonge-toi, talons sur le ballon/Monte les hanches/Ramène le ballon vers toi, puis repousse-le|Ball leg curl|Lie on your back, heels on the ball/Lift the hips/Pull the ball in, then push it away
 vestsquat|2|FM|vs|qg|squat|vest|*k4|Squat avec gilet lesté|=squat|Weighted vest squat|=squat
 vestlunge|2|FM|vs|qgh|lunge|vest|*sk4|Fente arrière avec gilet lesté|=reverselunge|Weighted vest reverse lunge|=reverselunge
-strapsquat|1|RS|ss|qg|strapsquat||*>squat|Squat avec sangles|Tiens les sangles, bras tendus/Descends en t'aidant un peu des bras/Remonte surtout avec les jambes|Strap-assisted squat|Hold the straps, arms straight/Go down with a little help from the arms/Stand up mostly with the legs
-strapcurl|2|MF|ss|hg|ballcurl|strapfoot:90,-10|*|Flexion des jambes avec sangles|Place les talons dans les sangles/Monte les hanches/Ramène les talons, puis repousse-les|Strap leg curl|Put your heels in the straps/Lift the hips/Pull the heels in, then push them away
-straplunge|2|MF|ss|qgh|bulgarian|strapfoot:34,-10,1|*s|Fente, pied dans la sangle|Place un pied dans la sangle, derrière toi/Descends sur la jambe avant/Remonte sans élan|Strap split squat|Put one foot in the strap behind you/Go down on the front leg/Stand up without swinging`,
+strapsquat|1|RS|ss,rg|qg|strapsquat||*>squat|Squat avec sangles|Tiens les sangles, bras tendus/Descends en t'aidant un peu des bras/Remonte surtout avec les jambes|Strap-assisted squat|Hold the straps, arms straight/Go down with a little help from the arms/Stand up mostly with the legs
+strapcurl|2|MF|ss,rg|hg|ballcurl|strapfoot:90,-10|*|Flexion des jambes avec sangles|Place les talons dans les sangles/Monte les hanches/Ramène les talons, puis repousse-les|Strap leg curl|Put your heels in the straps/Lift the hips/Pull the heels in, then push them away
+straplunge|2|MF|ss,rg|qgh|bulgarian|strapfoot:34,-10,1|*s|Fente, pied dans la sangle|Place un pied dans la sangle, derrière toi/Descends sur la jambe avant/Remonte sans élan|Strap split squat|Put one foot in the strap behind you/Go down on the front leg/Stand up without swinging`,
 push: `
 wallpush|1|RE||pdr|wallpush||*>inclinepush|Pompes contre le mur|Pose les mains au mur, à hauteur des épaules/Plie les coudes, corps droit/Repousse le mur|Wall push-up|Put your hands on the wall at shoulder height/Bend the elbows, body straight/Push the wall away
 kneepush|1|RME||prd|kneepush||*>pushup|Pompes sur les genoux|Mets-toi en appui sur les mains et les genoux/Descends la poitrine, hanches basses/Repousse le sol|Knee push-up|Support yourself on hands and knees/Lower the chest, hips low/Push the floor away
@@ -118,7 +118,10 @@ vestpush|3|FM|vs|prd|pushup|vest|*k2|Pompes avec gilet lesté|=pushup|Weighted v
 packpush|3|FM|pk|prd|pushup|pack|*k5|Pompes avec sac à dos|Serre bien les bretelles du sac/Descends la poitrine, corps droit/Repousse le sol|Backpack push-up|Tighten the straps of the backpack/Lower the chest, body straight/Push the floor away
 bandpush|3|FM|lb|prd|pushup||*|Pompes avec élastique|Passe l'élastique dans le dos et sous les mains/Descends la poitrine/Repousse le sol contre l'élastique|Band push-up|Put the band across your back and under your hands/Lower the chest/Push the floor away against the band
 ballpush|2|MF|bl|prdo|incline|ball:92,78,13|*|Pompes sur ballon|Pose les mains sur le ballon, corps droit/Descends lentement la poitrine/Repousse sans laisser rouler le ballon|Ball push-up|Put your hands on the ball, body straight/Lower the chest slowly/Push away without letting the ball roll
-strappush|2|MF|ss|prdo|strappush||*|Pompes aux sangles|Tiens les poignées et penche-toi en avant/Descends la poitrine entre les mains/Repousse les poignées|Strap push-up|Hold the handles and lean forward/Lower the chest between the hands/Push the handles away
+strappush|2|MF|ss,rg|prdo|strappush||*|Pompes aux sangles|Tiens les poignées et penche-toi en avant/Descends la poitrine entre les mains/Repousse les poignées|Strap push-up|Hold the handles and lean forward/Lower the chest between the hands/Push the handles away
+ringsupport|2|RE|rg|rpd|ringsupport||t>ringdip|Appui tendu aux anneaux|Monte en appui, bras tendus, anneaux contre toi/Baisse les épaules, loin des oreilles/Respire et tiens|Ring support hold|Support yourself on straight arms, rings close to you/Keep the shoulders down, away from the ears/Breathe and hold
+ringdip|3|FM|rg|rpd|ringdip||*|Dips aux anneaux|Monte en appui, bras tendus/Descends jusqu'à ce que les coudes soient pliés à angle droit/Remonte en gardant les anneaux près de toi|Ring dip|Support yourself on straight arms/Go down until the elbows make a right angle/Come up with the rings close to you
+ringtri|2|M|rg|r|ringtri|||Extension des triceps aux anneaux|Penche-toi en avant, bras tendus devant toi/Plie les coudes, les mains vers le front/Tends les bras pour revenir|Ring triceps extension|Lean forward, arms straight in front of you/Bend the elbows, hands towards the forehead/Straighten the arms to come back
 floorpress|1|FM|db,kb,bb,wb|prd|floorpress|load|*k6>benchpress|Développé au sol|Allonge-toi, genoux pliés/Descends les charges jusqu'à poser les bras/Pousse vers le plafond|Floor press|Lie on your back, knees bent/Lower the weights until the arms touch the floor/Push towards the ceiling
 benchpress|2|FM|db,kb+bn|prd|benchpress|load|*k8|Développé couché aux haltères|Pose les pieds à plat au sol/Descends les charges à hauteur de poitrine/Pousse vers le plafond|Dumbbell bench press|Put your feet flat on the floor/Lower the weights to chest height/Push towards the ceiling
 barbench|2|FM|bb+bn+rk|prd|benchpress|load rack|*k20|Développé couché à la barre|Règle les sécurités du rack sous la poitrine/Descends la barre sur la poitrine/Pousse en gardant les pieds au sol|Barbell bench press|Set the rack safeties just below the chest/Lower the bar to the chest/Push with the feet on the floor
@@ -157,9 +160,14 @@ pullup|3|FM|pb|bif|pullup||*>widepull|Traction|Pars bras tendus, paumes vers l'a
 chinup|3|FM|pb|bi|pullup||*|Traction paumes vers soi|Saisis la barre, paumes vers toi/Monte le menton au-dessus de la barre/Redescends en contrôlant|Chin-up|Grip the bar, palms facing you/Bring the chin above the bar/Lower yourself with control
 widepull|3|FM|pb|bf|widepull||*|Traction prise large|Écarte les mains plus que les épaules/Tire la poitrine vers la barre/Redescends jusqu'aux bras tendus|Wide-grip pull-up|Put the hands wider than the shoulders/Pull the chest towards the bar/Go down to straight arms
 vestpull|3|F|pb+vs|bif|pullup|vest|*k1|Traction avec gilet lesté|=pullup|Weighted vest pull-up|=pullup
-straprow|1|RMF|ss|bif|straprow||*|Tirage aux sangles|Penche-toi en arrière, corps droit/Tire les poignées vers les côtes/Reviens lentement|Strap row|Lean back, body straight/Pull the handles towards the ribs/Come back slowly
-strapraise|2|MS|ss|bd|strapraise|||Bras en Y aux sangles|Penche-toi en arrière, bras tendus/Monte les bras en Y/Reviens en contrôlant|Strap Y raise|Lean back, arms straight/Raise the arms into a Y/Come back with control
-strapcurlarm|2|M|ss|if|strapcurl|||Curl aux sangles|Penche-toi en arrière, paumes vers le haut/Plie les coudes sans les baisser/Reviens lentement|Strap biceps curl|Lean back, palms up/Bend the elbows without dropping them/Come back slowly
+straprow|1|RMF|ss,rg|bif|straprow||*|Tirage aux sangles|Penche-toi en arrière, corps droit/Tire les poignées vers les côtes/Reviens lentement|Strap row|Lean back, body straight/Pull the handles towards the ribs/Come back slowly
+strapraise|2|MS|ss,rg|bd|strapraise|||Bras en Y aux sangles|Penche-toi en arrière, bras tendus/Monte les bras en Y/Reviens en contrôlant|Strap Y raise|Lean back, arms straight/Raise the arms into a Y/Come back with control
+strapcurlarm|2|M|ss,rg|if|strapcurl|||Curl aux sangles|Penche-toi en arrière, paumes vers le haut/Plie les coudes sans les baisser/Reviens lentement|Strap biceps curl|Lean back, palms up/Bend the elbows without dropping them/Come back slowly
+ringhang|1|RSE|rg|fb|ringhang||t>ringscap|Suspension aux anneaux|Accroche les anneaux en hauteur, à un point solide/Suspends-toi, bras tendus/Respire et tiens|Ring hang|Fix the rings high up, to a solid point/Hang with straight arms/Breathe and hold
+ringscap|1|RF|rg|bf|ringscap||>ringneg|Traction des omoplates aux anneaux|Suspends-toi aux anneaux, bras tendus/Baisse les épaules sans plier les coudes/Relâche lentement|Ring scapular pull-up|Hang from the rings, arms straight/Pull the shoulders down without bending the elbows/Relax slowly
+ringneg|2|FM|rg|bif|ringpull||*>ringpull|Descente lente aux anneaux|Monte sur un support, menton au-dessus des mains/Descends en cinq secondes/Repose les pieds et recommence|Negative ring pull-up|Step up so the chin is above the hands/Go down over five seconds/Put the feet down and start again
+ringpull|3|FM|rg|bif|ringpull||*|Traction aux anneaux|Pars bras tendus, un anneau dans chaque main/Tire les coudes vers le bas et laisse tourner les mains/Redescends en contrôlant|Ring pull-up|Start with straight arms, one ring in each hand/Pull the elbows down and let the hands turn/Lower yourself with control
+ringface|2|MS|rg|db|ringface|||Tirage vers le visage aux anneaux|Penche-toi en arrière, bras tendus/Tire les anneaux vers le visage, coudes hauts/Reviens en contrôlant|Ring face pull|Lean back, arms straight/Pull the rings towards the face, elbows high/Come back with control
 row|1|FMR|bb,db,kb,pk,wb|bif|row|load|*k8|Rowing penché|Penche le buste, dos plat/Tire les coudes vers les hanches/Redescends sans arrondir le dos|Bent-over row|Tip forward, back flat/Pull the elbows towards the hips/Lower the weight without rounding the back
 onerow|1|FMR|W+ch,bn|bif|onerow|one box:68,66,26|*sk8|Rowing à un bras|Appuie une main sur un support stable/Tire la charge vers la hanche/Redescends lentement|One-arm row|Rest one hand on a stable support/Pull the weight towards the hip/Lower it slowly
 renegade|3|FE|db,kb|bio|renegade|load|k6|Rowing en appui|Mets-toi en position de pompe, mains sur les charges/Tire une charge vers la hanche/Garde les hanches face au sol|Renegade row|Get into a push-up position, hands on the weights/Pull one weight towards the hip/Keep the hips facing the floor
@@ -233,9 +241,12 @@ hangknee|2|FM|pb|ojf|hangknee||*>hangleg|Lever de genoux suspendu|Suspends-toi �
 hangleg|3|F|pb|ojf|hangleg||*|Lever de jambes suspendu|Suspends-toi à la barre/Monte les jambes tendues/Redescends sans balancer|Hanging leg raise|Hang from the bar/Raise the straight legs/Lower them without swinging
 barknee|2|FM|pr|ojr|barknee||*>lsit|Lever de genoux aux barres|Monte en appui, bras tendus/Amène les genoux vers la poitrine/Redescends lentement|Bar knee raise|Support yourself on straight arms/Bring the knees towards the chest/Lower them slowly
 lsit|3|F|pr|ojr|lsit||t|Équerre aux barres|Monte en appui, bras tendus/Lève les jambes à l'horizontale/Respire et tiens|L-sit|Support yourself on straight arms/Raise the legs until they are level/Breathe and hold
-strapknee|2|FME|ss|oj|strapknee||*|Genoux vers la poitrine aux sangles|Place les pieds dans les sangles, mains au sol/Ramène les genoux sous toi/Repousse jambes tendues|Strap knee tuck|Put your feet in the straps, hands on the floor/Pull the knees under you/Push back to straight legs
-strapplank|2|REF|ss|ox|strapplank||t|Planche aux sangles|Place les pieds dans les sangles/Mets-toi en planche sur les avant-bras/Respire et tiens|Strap plank|Put your feet in the straps/Get into a forearm plank/Breathe and hold
-fallout|3|F|ss|obd|fallout|||Déroulé debout aux sangles|Tiens les poignées, bras tendus/Penche-toi en avant, corps droit/Reviens en serrant le ventre|Strap fallout|Hold the handles, arms straight/Lean forward, body straight/Come back by bracing the belly
+strapknee|2|FME|ss,rg|oj|strapknee||*|Genoux vers la poitrine aux sangles|Place les pieds dans les sangles, mains au sol/Ramène les genoux sous toi/Repousse jambes tendues|Strap knee tuck|Put your feet in the straps, hands on the floor/Pull the knees under you/Push back to straight legs
+strapplank|2|REF|ss,rg|ox|strapplank||t|Planche aux sangles|Place les pieds dans les sangles/Mets-toi en planche sur les avant-bras/Respire et tiens|Strap plank|Put your feet in the straps/Get into a forearm plank/Breathe and hold
+ringknee|2|FM|rg|ojf|ringknee||*>ringleg|Lever de genoux aux anneaux|Suspends-toi aux anneaux/Monte les genoux vers la poitrine/Redescends sans balancer|Ring knee raise|Hang from the rings/Raise the knees towards the chest/Lower them without swinging
+ringleg|3|F|rg|ojf|ringleg||*|Lever de jambes aux anneaux|Suspends-toi aux anneaux/Monte les jambes tendues/Redescends sans balancer|Ring leg raise|Hang from the rings/Raise the straight legs/Lower them without swinging
+ringlsit|3|F|rg|ojr|ringlsit||t|Équerre aux anneaux|Monte en appui, bras tendus/Lève les jambes à l'horizontale/Respire et tiens|Ring L-sit|Support yourself on straight arms/Raise the legs until they are level/Breathe and hold
+fallout|3|F|ss,rg|obd|fallout|||Déroulé debout aux sangles|Tiens les poignées, bras tendus/Penche-toi en avant, corps droit/Reviens en serrant le ventre|Strap fallout|Hold the handles, arms straight/Lean forward, body straight/Come back by bracing the belly
 ankleraise|2|M|an|oj|legraise|ankle||Lever de jambes lesté|Attache les poids et allonge-toi/Monte les jambes tendues/Redescends sans creuser le dos|Ankle-weight leg raise|Strap the weights on and lie down/Raise the straight legs/Lower them without arching the back
 platewheel|2|FM|bb|obd|wheel|load||Déroulé à la barre|Mets-toi à genoux, mains sur une barre qui roule/Avance un peu, sans creuser le dos/Reviens en serrant le ventre|Barbell rollout|Kneel, hands on a bar that can roll/Roll out a little without arching the back/Come back by bracing the belly`,
 cardio: `
@@ -341,6 +352,15 @@ for (const [move, text] of Object.entries(TEXT)) for (const row of text.trim().s
 const by = Object.fromEntries(list.map(e => [e.id, e]));
 for (const e of list) for (const l of ["fr", "en"]) e[l].cues = (e[l].cues[0] === "=" ? by[e[l].cues.slice(1)][l].cues : e[l].cues);
 for (const e of list) for (const l of ["fr", "en"]) if (typeof e[l].cues === "string") e[l].cues = e[l].cues.split("/").map(c => c + ".");
+// Rings do the work of straps. These words are for people who own rings and no straps.
+const RINGS = {
+  fr: [[/la sangle/g, "l’anneau"], [/sangles|poignées/g, "anneaux"]],
+  en: [[/straps|handles/g, "rings"], [/Strap/g, "Ring"], [/strap/g, "ring"]],
+};
+const ringed = (l, t) => RINGS[l].reduce((x, [a, b]) => x.replace(a, b), t);
+for (const e of list) if (e.need.some(any => any.includes("ss") && any.includes("rg")))
+  e.ring = Object.fromEntries(["fr", "en"].map(l => [l, { name: ringed(l, e[l].name), cues: e[l].cues.map(t => ringed(l, t)) }]));
+export const onRings = owned => owned.includes("rg") && !owned.includes("ss");
 export const EXERCISES = { list, by };
 // The guided warm-up: 30 seconds each.
 export const WARM = ["marchplace", "armcircle", "hipcircle", "goodmorning", "halfsquat", "stepjack"];
