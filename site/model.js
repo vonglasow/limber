@@ -34,7 +34,7 @@ const hash = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.c
 
 export const blank = () => ({
   v: 1, ok: false, g: [], l: 0, d: [], t: 30, q: [], off: [], sw: {}, del: {}, add: {},
-  fav: [], mv: {}, extra: [], backup: "",
+  fav: [], mv: {}, skip: {}, extra: [], backup: "",
   adj: {}, kg: {}, up: {}, log: [], c: 1, seed: "a", cur: null, theme: "auto", lang: "", sound: true, voice: true,
 });
 
@@ -197,7 +197,7 @@ export function balance(S, w, X) {
   const out = Object.fromEntries(ZONES.map(z => [z, { done: 0, all: 0 }]));
   const count = (id, n, was) => { const o = out[zoneOf(X.by[id])]; o.all += n; if (was) o.done += n; };
   S.log.filter(x => x.c === S.c && x.w === w).forEach(x => x.r.forEach(r => count(r.id, r.reps.length, true)));
-  if (w >= week(S)) plan(S, w, X).days.forEach(s => { if (!done(S, w, s.d)) s.list.forEach(o => count(o.id, o.n)); });
+  if (w >= week(S)) plan(S, w, X).days.forEach(s => { if (!closed(S, w, s.d)) s.list.forEach(o => count(o.id, o.n)); });
   return out;
 }
 
@@ -206,7 +206,7 @@ export function balance(S, w, X) {
 export function complement(S, w, X, on) {
   const all = balance(S, w, X), cal = calendar(S, w), close = x => [0, 1, 6].includes((x - on + 7) % 7);
   const near = [
-    ...plan(S, w, X).days.filter(s => close(cal[s.d])).flatMap(s => (done(S, w, s.d)?.r || s.list).map(o => o.id)),
+    ...plan(S, w, X).days.filter(s => close(cal[s.d]) && !skipped(S, w, s.d)).flatMap(s => (done(S, w, s.d)?.r || s.list).map(o => o.id)),
     ...S.log.filter(x => x.free && x.c === S.c && x.w === w && close(x.d)).flatMap(x => x.r.map(r => r.id)),
   ].map(id => X.by[id]);
   const some = kept(S, X), order = l => l.filter(z => some.some(e => zoneOf(e) === z)).sort((a, b) => rate[a] - rate[b]);
@@ -239,19 +239,28 @@ export function move(S, w, d, to) {
 
 // A session outside the programme never counts as one of its days.
 export const done = (S, w, d) => S.log.find(x => !x.free && x.c === S.c && x.w === w && x.d === d);
-// The week moves on only when all its sessions are done. It starts from the last
+// A session skipped is not logged, but it no longer holds its week back.
+export const skipped = (S, w, d) => !done(S, w, d) && !!S.skip[`${w}-${d}`];
+const closed = (S, w, d) => !!(done(S, w, d) || S.skip[`${w}-${d}`]);
+const allClosed = (S, w) => S.d.every(d => closed(S, w, d));
+// Like the mark of record(), « end » keeps the week closed if a day is added afterwards.
+export function skip(S, w, d) { S.skip[`${w}-${d}`] = 1; if (allClosed(S, w)) S.skip[`${w}-end`] = 1; }
+export function unskip(S, w, d) { delete S.skip[`${w}-${d}`]; delete S.skip[`${w}-end`]; }
+// The week moves on only when all its sessions are done or skipped. It starts from the last
 // week logged, so a day added later does not send anyone back to week 1.
 export const week = S => {
   const w = Math.max(1, ...S.log.filter(x => x.c === S.c && !x.free).map(x => x.w));
-  return S.log.some(x => x.c === S.c && x.w === w && x.end) || S.d.every(d => done(S, w, d)) ? w + 1 : w;
+  const over = w => S.log.some(x => x.c === S.c && x.w === w && x.end) || !!S.skip[`${w}-end`] || allClosed(S, w);
+  let n = w; while (n <= WEEKS && over(n)) n++;
+  return n;
 };
 // Logs a session, and marks the one that ends its week: the week stays closed,
 // even if a day is added afterwards.
 export function record(S, x) {
   S.log.push(x);
-  if (!x.free && S.d.every(d => done(S, x.w, d))) x.end = true;
+  if (!x.free && allClosed(S, x.w)) x.end = true;
 }
-export const nextDay = (S, w) => { const cal = calendar(S, w); return S.d.filter(d => !done(S, w, d)).sort((a, b) => cal[a] - cal[b])[0]; };
+export const nextDay = (S, w) => { const cal = calendar(S, w); return S.d.filter(d => !closed(S, w, d)).sort((a, b) => cal[a] - cal[b])[0]; };
 
 // The weight one notch up or down. A weighted vest goes from 1 to 20 kg, by whole kilos.
 export const VEST = [1, 20];
@@ -289,7 +298,7 @@ export function answer(S, e, o, w, v, X) {
 export function again(S) {
   const reached = weekly(Math.min(week(S), WEEKS));
   for (const id of new Set(S.log.filter(x => x.c === S.c).flatMap(x => x.r.map(r => r.id)))) S.adj[id] = (S.adj[id] || 0) + reached;
-  S.c++; S.sw = {}; S.del = {}; S.add = {}; S.mv = {}; S.extra = []; S.cur = null;
+  S.c++; S.sw = {}; S.del = {}; S.add = {}; S.mv = {}; S.skip = {}; S.extra = []; S.cur = null;
 }
 
 // Anything read from storage or from a file goes through here first.
@@ -316,6 +325,7 @@ export function clean(raw, X, equipment) {
   for (const [z, v] of Object.entries(raw.zone && typeof raw.zone === "object" ? raw.zone : {})) if (v === 0 && ZONES.includes(z)) S.off = [...new Set([...S.off, ...X.list.filter(e => zoneOf(e) === z || raw.strict === true && works(e, z)).map(e => e.id)])];
   S.fav = list(raw.fav, known); S.backup = date(raw.backup) ? raw.backup : "";
   S.mv = map(raw.mv, k => /^[1-8]-[0-6]$/.test(k), x => day(x) ? x : undefined);
+  S.skip = map(raw.skip, k => /^[1-8]-([0-6]|end)$/.test(k), x => x ? 1 : undefined);
   S.extra = (Array.isArray(raw.extra) ? raw.extra : []).filter((x, i, l) => x && date(x.at) && l.findIndex(y => y?.at === x.at) === i).slice(0, 14)
     .map(x => ({ at: x.at, z: list(x.z, z => ZONES.includes(z)), t: TIMES.includes(x.t) ? x.t : 20, k: int(x.k, 0, 9999, 0) })).filter(x => x.z.length);
   S.up = map(raw.up, known, x => known(x) ? x : undefined);

@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { EXERCISES as X, ITEMS, EQUIPMENT, WARM } from "../site/exercises.js";
-import { GOALS, TIMES, WEEKS, RULES, blank, plan, dose, done, week, nextDay, record, answer, change, CHANGE, again, clean, kept, usable, ZONES, zoneOf, single, complement, balance, calendar, move } from "../site/model.js";
+import { GOALS, TIMES, WEEKS, RULES, blank, plan, dose, done, week, nextDay, record, answer, change, CHANGE, again, clean, kept, usable, ZONES, zoneOf, single, skip, unskip, skipped, complement, balance, calendar, move } from "../site/model.js";
 
 const make = o => ({ ...blank(), ok: true, g: ["R"], l: 1, d: [0, 2, 4], t: 30, ...o });
 const log = (S, w, d) => record(S, { c: S.c, w, d, at: "2026-01-05", min: 30, r: [{ id: "squat", u: "r", reps: [10, 10], kg: null, ch: null }] });
@@ -242,4 +242,19 @@ test("equipment: what serves the goal is used, and every item takes its turn", (
   for (const [g, q, min] of [["R", ["db"], .5], ["R", ["db", "vs", "rg"], .55], ["F", ["db"], .75], ["M", ["db"], .75], ["M", ["lb"], .5], ["E", ["kb"], .4]]) assert.ok(share(g, q, q) >= min, `${g} ${q} ${share(g, q, q)}`);
   for (const seed of "abcd") { const list = plan(make({ q: ["db", "vs", "rg"], l: 2, seed }), 1, X).days.flatMap(s => s.list.flatMap(o => X.by[o.id].need.flat())); for (const x of ["db", "vs", "rg"]) assert.ok(list.includes(x), `${seed} ${x}`); }
   assert.ok(plan(make({ g: ["E"], q: ["bk"] }), 1, X).days.some(s => s.list.some(o => X.by[o.id].need.flat().includes("bk"))));
+});
+
+test("skip: a session skipped lets the week move on, is not logged, and can come back", () => {
+  const S = make({}); skip(S, 1, 0);
+  assert.equal(nextDay(S, 1), 2); assert.equal(week(S), 1); assert.ok(skipped(S, 1, 0)); assert.equal(S.log.length, 0);
+  const all = balance(S, 1, X), was = balance(make({}), 1, X), n = b => ZONES.reduce((t, z) => t + b[z].all, 0); assert.ok(n(all) < n(was));
+  log(S, 1, 2); log(S, 1, 4); assert.equal(week(S), 2);
+  for (const d of S.d) skip(S, 2, d); assert.equal(week(S), 3);
+  S.d = [0, 1, 2, 4]; assert.equal(week(S), 3, "a day added later does not reopen a week"); S.d = [0, 2, 4];
+  assert.deepEqual(clean(JSON.parse(JSON.stringify(S)), X, ITEMS).skip, S.skip);
+  unskip(S, 2, 4); assert.equal(week(S), 2); assert.equal(nextDay(S, 2), 4);
+  for (let w = 2; w <= WEEKS; w++) for (const d of S.d) skip(S, w, d);
+  assert.equal(week(S), WEEKS + 1);
+  again(S); assert.deepEqual(S.skip, {}); assert.equal(week(S), 1);
+  assert.deepEqual(clean({ ...make({}), skip: { "9-0": 1, "1-9": 1, x: 1, "1-2": 1 } }, X, ITEMS).skip, { "1-2": 1 });
 });
